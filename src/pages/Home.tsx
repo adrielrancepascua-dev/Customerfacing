@@ -58,7 +58,7 @@ function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,var(--pp-maroon-soft)_0%,var(--pp-maroon)_38%,var(--pp-maroon-deep)_100%)] text-cream">
-      <div className="rays pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="wrap-paper pointer-events-none absolute inset-0" aria-hidden="true" />
       <Petals />
       <Sprig className="absolute -left-8 top-24 hidden h-80 w-auto text-cream/10 sm:block lg:left-4" />
       <Sprig className="absolute -right-8 bottom-24 hidden h-80 w-auto -scale-x-100 text-cream/10 sm:block lg:right-4" />
@@ -94,6 +94,7 @@ function Hero() {
             <span className="eyebrow">{settings.eventName}</span>
             <Sparkle className="h-2.5 w-2.5" />
           </p>
+          <div className="bloom-glow pointer-events-none absolute -inset-x-[20%] top-[5%] aspect-square" aria-hidden="true" />
           {/* Arched window echoing the logo's oval */}
           <div className="arch relative aspect-[3/4] overflow-hidden border border-gold/60 bg-[radial-gradient(70%_55%_at_50%_45%,rgba(251,246,238,0.18),transparent_70%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_62%,transparent_96%)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_96%)] lg:[-webkit-mask-image:none] lg:[mask-image:none]">
             <div className="arch absolute inset-[7px] border border-cream/20" />
