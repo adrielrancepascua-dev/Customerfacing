@@ -75,3 +75,65 @@ export function InstagramIcon({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+/** A maroon wax seal pressed with the monogram. */
+export function WaxSeal({ className = '' }: { className?: string }) {
+  return (
+    <span className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full drop-shadow-[0_6px_10px_rgba(61,10,15,0.35)]">
+        <defs>
+          <radialGradient id="pp-seal" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stopColor="#b3343c" />
+            <stop offset="55%" stopColor="#8d1a21" />
+            <stop offset="100%" stopColor="#5f0f16" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M50 2 C60 4 64 1 71 7 C79 9 83 12 87 20 C94 26 95 32 96 41 C100 49 97 56 96 63 C95 72 90 77 85 84 C79 90 73 93 64 95 C56 99 48 97 40 96 C31 95 25 91 18 86 C11 80 7 74 5 65 C1 57 3 49 3 41 C5 32 8 26 14 19 C20 12 27 9 35 6 C41 3 45 1 50 2Z"
+          fill="url(#pp-seal)"
+        />
+        <circle cx="50" cy="50" r="33" fill="none" stroke="#5f0f16" strokeWidth="2.2" opacity="0.7" />
+        <circle cx="50" cy="50" r="33" fill="none" stroke="#c9585f" strokeWidth="0.8" opacity="0.6" transform="translate(-0.8 -0.8)" />
+      </svg>
+      <img src="/brand/monogram-cream.png" alt="" className="relative h-[52%] w-auto opacity-90" draggable={false} />
+    </span>
+  );
+}
+
+/** Text running around a circle, for the slowly turning badge in the hero. */
+export function RingText({ text, className = '' }: { text: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
+      <defs>
+        <path id="pp-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+      </defs>
+      <text fill="currentColor" fontSize="14" letterSpacing="4.2" fontFamily="Lato, sans-serif" fontWeight="700">
+        <textPath href="#pp-ring">{text}</textPath>
+      </text>
+    </svg>
+  );
+}
+
+/** Torn / deckled paper edge used to join two coloured sections. */
+export function DeckleEdge({ className = '', flip = false }: { className?: string; flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 1200 40"
+      preserveAspectRatio="none"
+      className={`block w-full ${flip ? 'rotate-180' : ''} ${className}`}
+      aria-hidden="true"
+      fill="currentColor"
+    >
+      <path d="M0 40 V18 L28 22 L55 14 L84 20 L110 12 L142 19 L170 13 L198 21 L226 15 L255 23 L284 14 L312 19 L340 11 L372 18 L400 13 L428 22 L456 16 L488 21 L516 12 L548 18 L576 14 L604 22 L633 15 L662 20 L690 11 L720 19 L748 14 L778 21 L806 13 L836 18 L864 12 L894 20 L922 15 L950 22 L980 13 L1008 19 L1038 14 L1066 21 L1094 12 L1124 18 L1152 14 L1180 20 L1200 15 V40Z" />
+    </svg>
+  );
+}
+
+/** Sparkle used as a separator in the ribbon. */
+export function Sparkle({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M10 0 C10.8 6 14 9.2 20 10 C14 10.8 10.8 14 10 20 C9.2 14 6 10.8 0 10 C6 9.2 9.2 6 10 0Z" />
+    </svg>
+  );
+}

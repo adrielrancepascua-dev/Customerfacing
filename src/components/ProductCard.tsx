@@ -43,7 +43,8 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   const model = artFor(product, showcaseSelections(product, index));
   return (
     <Link to={`/bouquet/${product.slug}`} className="group block" style={{ animationDelay: `${index * 70}ms` }}>
-      <div className={`relative aspect-[4/5] overflow-hidden ${TONE_CLASS[product.tone]}`}>
+      <div className={`arch relative aspect-[3/4] overflow-hidden ${TONE_CLASS[product.tone]}`}>
+        <div className="arch pointer-events-none absolute inset-[6px] z-10 border border-white/70" aria-hidden="true" />
         {product.photo ? (
           <img src={product.photo} alt={product.name} className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-[1.04]" loading="lazy" />
         ) : (
@@ -56,15 +57,16 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           />
         )}
         {product.badge ? (
-          <span className="absolute left-3 top-3 bg-ivory/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-maroon">
+          <span className="absolute left-1/2 top-[9%] z-10 -translate-x-1/2 whitespace-nowrap bg-maroon px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-cream">
             {product.badge}
           </span>
         ) : null}
-        <span className="absolute inset-x-3 bottom-3 translate-y-2 bg-ivory/95 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-maroon opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+        <span className="absolute inset-x-3 bottom-3 z-10 translate-y-2 bg-ivory/95 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-maroon opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           Choose options
         </span>
       </div>
       <div className="px-1 pb-2 pt-4 text-center">
+        <p className="mb-1 font-display text-[14px] italic text-gold">No. {String(index + 1).padStart(2, '0')}</p>
         <h3 className="font-sans text-[11px] font-bold uppercase leading-5 tracking-[0.22em] text-maroon sm:text-[12px]">
           {product.name}
         </h3>

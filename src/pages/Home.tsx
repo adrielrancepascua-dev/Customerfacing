@@ -6,7 +6,7 @@ import { PRODUCTS } from '../../shared/catalog';
 import { formatDateLong } from '../../shared/orders';
 import { isOrderingClosed } from '../../shared/settings';
 import BouquetArt from '../components/BouquetArt';
-import { Flourish, Monogram, Sprig } from '../components/Brand';
+import { DeckleEdge, Monogram, RingText, Sparkle, Sprig, WaxSeal } from '../components/Brand';
 import Countdown from '../components/Countdown';
 import ProductCard from '../components/ProductCard';
 import { useReveal } from '../lib/reveal';
@@ -58,17 +58,21 @@ function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,var(--pp-maroon-soft)_0%,var(--pp-maroon)_38%,var(--pp-maroon-deep)_100%)] text-cream">
+      <div className="rays pointer-events-none absolute inset-0" aria-hidden="true" />
       <Petals />
-      <Sprig className="absolute -left-6 top-16 h-64 w-auto text-cream/15 sm:left-6 sm:h-80" />
-      <Sprig className="absolute -right-6 bottom-10 h-64 w-auto -scale-x-100 text-cream/15 sm:right-6 sm:h-80" />
+      <Sprig className="absolute -left-8 top-24 hidden h-80 w-auto text-cream/10 sm:block lg:left-4" />
+      <Sprig className="absolute -right-8 bottom-24 hidden h-80 w-auto -scale-x-100 text-cream/10 sm:block lg:right-4" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
-        <div className="text-center lg:text-left">
-          <p className="eyebrow animate-rise text-gold">{settings.eventName}</p>
-          <h1 className="animate-rise delay-1 mt-5 font-display text-[54px] font-normal leading-[0.95] tracking-[-0.01em] sm:text-[76px] lg:text-[92px]">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-2 px-6 pb-14 pt-8 sm:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
+        <div className="order-2 text-center lg:order-1 lg:text-left">
+          <p className="animate-rise hidden items-center gap-3 text-gold lg:flex">
+            <span className="h-px w-10 bg-current opacity-60" />
+            <span className="eyebrow">{settings.eventName}</span>
+          </p>
+          <h1 className="animate-rise delay-1 relative -mt-16 font-display text-[60px] font-normal leading-[0.9] tracking-[-0.015em] sm:-mt-20 sm:text-[84px] lg:mt-6 lg:text-[104px]">
             Love,
             <br />
-            <span className="italic text-[#f6dcd9]">in full bloom</span>
+            <span className="foil italic">in full bloom</span>
           </h1>
           <p className="animate-rise delay-2 mx-auto mt-6 max-w-md text-[15px] leading-7 text-cream/80 lg:mx-0 sm:text-[16px]">
             {settings.eventTagline} Hand-tied in Dagupan, San Carlos &amp; Urdaneta — picked up or delivered on the day that matters.
@@ -84,19 +88,36 @@ function Hero() {
           </div>
         </div>
 
-        <div className="animate-fade delay-2 relative mx-auto w-full max-w-[330px] sm:max-w-[420px]">
-          {/* Double oval frame, echoing the logo */}
-          <div className="absolute inset-x-[6%] inset-y-0 rounded-[999px] border border-cream/35" />
-          <div className="absolute inset-x-[9%] inset-y-[3%] rounded-[999px] border border-cream/20" />
-          <div className="absolute inset-x-[9%] inset-y-[3%] rounded-[999px] bg-[radial-gradient(closest-side,rgba(251,246,238,0.16),transparent)]" />
-          <div className="relative aspect-[4/5]">
-            <BouquetArt art="rose" colors={HERO_COLORS} wrapper="#2A2325" className="animate-sway absolute inset-0 h-full w-full drop-shadow-[0_30px_40px_rgba(30,0,5,0.45)]" title="A bouquet of eighteen red roses" />
+        <div className="animate-fade order-1 relative mx-auto w-[80%] max-w-[360px] lg:order-2 lg:w-full lg:max-w-[440px]">
+          <p className="mb-5 flex items-center justify-center gap-3 text-gold lg:hidden">
+            <Sparkle className="h-2.5 w-2.5" />
+            <span className="eyebrow">{settings.eventName}</span>
+            <Sparkle className="h-2.5 w-2.5" />
+          </p>
+          {/* Arched window echoing the logo's oval */}
+          <div className="arch relative aspect-[3/4] overflow-hidden border border-gold/60 bg-[radial-gradient(70%_55%_at_50%_45%,rgba(251,246,238,0.18),transparent_70%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_62%,transparent_96%)] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_96%)] lg:[-webkit-mask-image:none] lg:[mask-image:none]">
+            <div className="arch absolute inset-[7px] border border-cream/20" />
+            <BouquetArt
+              art="rose"
+              colors={HERO_COLORS}
+              wrapper="#2A2325"
+              className="animate-sway absolute inset-x-0 bottom-[-4%] mx-auto h-[94%] w-[94%] drop-shadow-[0_30px_40px_rgba(30,0,5,0.45)]"
+              title="A bouquet of eighteen red roses"
+            />
+          </div>
+          {/* Turning badge with wax seal */}
+          <div className="absolute -right-4 top-[14%] h-[96px] w-[96px] sm:-right-10 sm:h-32 sm:w-32">
+            <RingText
+              text="HAND-TIED ✦ PRE-ORDER ✦ PAPERS & PETALS ✦ "
+              className="animate-spin-slow absolute inset-0 h-full w-full text-gold"
+            />
+            <WaxSeal className="absolute inset-0 m-auto h-[54%] w-[54%]" />
           </div>
         </div>
       </div>
 
       {!closed ? (
-        <div className="relative border-t border-cream/15 bg-maroon-ink/25">
+        <div className="relative border-t border-cream/15 bg-maroon-ink/30">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-6 py-7 sm:flex-row sm:justify-between lg:px-8">
             <p className="eyebrow text-cream/70">Pre-orders close in</p>
             <Countdown to={settings.cutoffAt} />
@@ -107,16 +128,54 @@ function Hero() {
   );
 }
 
+function Ribbon() {
+  const words = ['Hand-tied', 'Wrapped in paper', 'Finished with ribbon', 'Dagupan', 'San Carlos', 'Urdaneta', 'Made to be remembered'];
+  const row = (hidden: boolean) => (
+    <div className="flex shrink-0 items-center" aria-hidden={hidden}>
+      {words.map((word) => (
+        <span key={word} className="flex items-center">
+          <span className="whitespace-nowrap px-5 font-display text-[22px] italic text-cream/90 sm:text-[26px]">{word}</span>
+          <Sparkle className="h-3 w-3 shrink-0 text-gold" />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="relative bg-maroon-ink">
+      <div className="overflow-hidden py-4">
+        <div className="animate-marquee flex w-max">
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
+      <DeckleEdge className="-mb-px h-3 text-tone-blush sm:h-4" />
+    </div>
+  );
+}
+
 function Statement() {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section className="bg-ivory px-6 py-20 sm:py-28">
-      <div ref={ref} className="reveal mx-auto max-w-3xl text-center">
-        <Monogram tone="maroon" className="mx-auto h-16 w-auto opacity-90" />
-        <p className="mt-8 font-display text-[28px] leading-[1.3] text-ink sm:text-[38px]">
-          Every bouquet is <em className="text-maroon">hand-tied</em> by our florists on the morning it leaves us — wrapped in paper, finished with ribbon, and made to be remembered.
-        </p>
-        <Flourish className="mx-auto mt-10 w-48 text-gold" />
+    <section className="relative overflow-hidden bg-tone-blush px-5 pb-24 pt-16 sm:pb-32 sm:pt-24">
+      <Sprig className="absolute -left-6 top-10 h-48 w-auto text-maroon/10" />
+      <Sprig className="absolute -right-6 bottom-6 h-48 w-auto -scale-x-100 text-maroon/10" />
+      <div ref={ref} className="reveal relative mx-auto max-w-[520px]">
+        {/* Envelope behind the letter */}
+        <div className="flap absolute inset-x-0 top-0 h-28 bg-maroon-deep sm:h-36" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 top-28 bg-maroon shadow-[0_30px_60px_-30px_rgba(61,10,15,0.6)] sm:top-36" aria-hidden="true" />
+        <article className="laid-paper relative mx-4 mb-8 mt-24 -rotate-[1.2deg] px-7 pb-10 pt-14 shadow-[0_20px_40px_-20px_rgba(61,10,15,0.45)] sm:mx-8 sm:px-12">
+          <WaxSeal className="absolute -top-8 left-1/2 h-16 w-16 -translate-x-1/2 rotate-[1.2deg]" />
+          <p className="eyebrow text-center text-gold">A note from our florists</p>
+          <p className="mt-6 font-display text-[26px] italic leading-none text-maroon">Dear you,</p>
+          <p className="mt-4 font-display text-[22px] leading-[1.45] text-ink sm:text-[26px]">
+            Every bouquet is <em className="text-maroon">hand-tied</em> by our florists on the morning it leaves us — wrapped in paper, finished with ribbon, and made to be remembered.
+          </p>
+          <p className="mt-8 text-right font-display text-[20px] italic leading-tight text-maroon">
+            With love,
+            <br />
+            <span className="text-[26px]">Papers &amp; Petals</span>
+          </p>
+        </article>
       </div>
     </section>
   );
@@ -126,18 +185,18 @@ function Collection() {
   const { availability } = useShop();
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section id="collection" className="scroll-mt-24 bg-ivory px-4 pb-20 sm:px-6 sm:pb-28">
+    <section id="collection" className="relative scroll-mt-24 bg-ivory px-4 pb-24 pt-20 sm:px-6 sm:pb-32 sm:pt-28">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
-          <p className="eyebrow text-gold">{availability.settings.eventName}</p>
-          <h2 className="mt-4 font-display text-[40px] leading-none text-maroon sm:text-[56px]">
+          <p className="eyebrow text-gold">{availability.settings.eventName} · {String(PRODUCTS.length).padStart(2, '0')} bouquets</p>
+          <h2 className="mt-4 font-display text-[48px] leading-[0.95] text-maroon sm:text-[68px]">
             The <em>Collection</em>
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[14px] leading-6 text-muted">
             Choose a bouquet, then make it yours — stems, wrapper, colours and little extras.
           </p>
         </div>
-        <div ref={ref} className="reveal mt-12 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
+        <div ref={ref} className="reveal mt-12 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 [&>*:nth-child(even)]:mt-12 lg:[&>*:nth-child(even)]:mt-16">
           {PRODUCTS.map((product, index) => (
             <ProductCard key={product.slug} product={product} index={index} />
           ))}
@@ -170,20 +229,38 @@ function HowItWorks() {
     },
   ];
   return (
-    <section id="how" className="scroll-mt-24 bg-paper px-6 py-20 sm:py-28">
+    <section id="how" className="scroll-mt-24 overflow-hidden bg-paper py-20 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <div className="text-center">
+        <div className="px-6 text-center">
           <p className="eyebrow text-gold">Pre-ordering</p>
-          <h2 className="mt-4 font-display text-[40px] leading-none text-maroon sm:text-[56px]">
+          <h2 className="mt-4 font-display text-[44px] leading-none text-maroon sm:text-[60px]">
             How it <em>works</em>
           </h2>
+          <p className="mt-4 text-[12px] uppercase tracking-[0.24em] text-muted lg:hidden">Swipe through the four steps →</p>
         </div>
-        <ol ref={ref} className="reveal mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <ol
+          ref={ref}
+          className="reveal no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-6 pt-2 lg:mt-14 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-8"
+        >
           {steps.map((step, index) => (
-            <li key={step.title} className="bg-paper px-2 py-8 text-center sm:px-6">
-              <span className="font-display text-[44px] italic leading-none text-maroon/80">{['I', 'II', 'III', 'IV'][index]}</span>
-              <h3 className="mt-4 text-[12px] font-bold uppercase tracking-[0.22em] text-ink">{step.title}</h3>
-              <p className="mx-auto mt-3 max-w-[260px] text-[14px] leading-6 text-muted">{step.body}</p>
+            <li
+              key={step.title}
+              className={`stamp w-[76%] max-w-[300px] shrink-0 snap-center drop-shadow-[0_10px_18px_rgba(61,10,15,0.12)] sm:w-[46%] lg:w-auto lg:max-w-none ${
+                index % 2 === 0 ? 'rotate-[-1deg]' : 'rotate-[1deg]'
+              }`}
+            >
+              <div className="stamp-inner relative flex h-full flex-col px-6 pb-8 pt-7">
+                <div className="flex items-start justify-between">
+                  <span className="font-display text-[56px] italic leading-none text-maroon">{['I', 'II', 'III', 'IV'][index]}</span>
+                  <span className="mt-1 flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-maroon/35 text-center text-[8px] font-bold uppercase leading-3 tracking-[0.18em] text-maroon/60">
+                    Step
+                    <br />
+                    {index + 1} / 4
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-[26px] leading-tight text-ink">{step.title}</h3>
+                <p className="mt-3 text-[14px] leading-6 text-muted">{step.body}</p>
+              </div>
             </li>
           ))}
         </ol>
@@ -257,15 +334,19 @@ function Branches() {
 
 function Quote() {
   return (
-    <section className="relative overflow-hidden bg-tone-blush px-6 py-20 text-center sm:py-24">
-      <Sprig className="absolute left-4 top-6 h-40 w-auto text-maroon/15" />
-      <Sprig className="absolute bottom-6 right-4 h-40 w-auto -scale-x-100 text-maroon/15" />
-      <p className="relative mx-auto max-w-2xl font-display text-[30px] italic leading-snug text-maroon sm:text-[42px]">
+    <section className="relative overflow-hidden bg-maroon px-6 py-24 text-center text-cream sm:py-32">
+      <span
+        className="foil pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[360px] italic leading-none opacity-25 sm:text-[520px]"
+        aria-hidden="true"
+      >
+        &amp;
+      </span>
+      <p className="relative mx-auto max-w-2xl font-display text-[34px] italic leading-[1.2] sm:text-[52px]">
         “Say it with petals.
         <br />
         We’ll take care of the paper.”
       </p>
-      <p className="eyebrow relative mt-6 text-maroon/60">Papers &amp; Petals</p>
+      <p className="eyebrow relative mt-8 text-gold">Papers &amp; Petals</p>
     </section>
   );
 }
@@ -334,6 +415,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Ribbon />
       <Statement />
       <Collection />
       <HowItWorks />

@@ -188,6 +188,66 @@
   .reveal { opacity: 1; transform: none; }
 }
 
+/* ── Grand details (all transform/opacity or static paint: cheap on phones) ─ */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+.animate-marquee { animation: marquee 38s linear infinite; will-change: transform; }
+.animate-spin-slow { animation: spin-slow 28s linear infinite; }
+.animate-glow { animation: glow 6s ease-in-out infinite; }
+
+/* Arched window, echoing the oval of the logo. */
+.arch { border-radius: 999px 999px 0 0; }
+.arch-full { border-radius: 999px 999px 24px 24px; }
+
+/* Soft sun-rays behind the hero bouquet (one static gradient). */
+.rays {
+  background: repeating-conic-gradient(from 0deg at 50% 60%, rgba(251, 246, 238, 0.07) 0deg 4deg, transparent 4deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 60%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 60%, #000 20%, transparent 100%);
+}
+
+/* Postage stamp with perforated edges. */
+.stamp {
+  --r: 5px;
+  padding: var(--r);
+  background: var(--pp-ivory);
+  -webkit-mask:
+    radial-gradient(var(--r) at var(--r) var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)) round,
+    linear-gradient(#000 0 0) content-box;
+  mask:
+    radial-gradient(var(--r) at var(--r) var(--r), #0000 97%, #000) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)) round,
+    linear-gradient(#000 0 0) content-box;
+}
+.stamp-inner { outline: 1px solid rgba(141, 26, 33, 0.25); outline-offset: -8px; }
+
+/* Faint laid-paper lines on letter cards. */
+.laid-paper {
+  background-color: #fffcf6;
+  background-image: repeating-linear-gradient(0deg, rgba(184, 146, 90, 0.07) 0 1px, transparent 1px 30px);
+}
+
+/* Envelope flap on the letter. */
+.flap {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Gold foil text. */
+.foil {
+  background: linear-gradient(100deg, #b8925a 0%, #e9d2a6 35%, #b8925a 55%, #d9bd8a 80%, #b8925a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* Leaflet (delivery pin) */
 .leaflet-container { font-family: var(--pp-font-body); background: var(--pp-paper); }
 
