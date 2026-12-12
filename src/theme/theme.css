@@ -1,0 +1,40 @@
+/*
+ * ──────────────────────────────────────────────────────────────────────────
+ *  Papers & Petals — THEME
+ *  Every colour and font on the site comes from this file. To re-skin the
+ *  site for another season (e.g. Mother's Day blush), change values here.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+:root {
+  /* Brand */
+  --pp-maroon: #8d1a21;        /* sampled from the logo */
+  --pp-maroon-deep: #5f0f16;
+  --pp-maroon-ink: #3d0a0f;
+  --pp-maroon-soft: #a8333b;
+  --pp-gold: #b8925a;
+
+  /* Neutrals */
+  --pp-ivory: #fffdf9;
+  --pp-cream: #fbf6ee;
+  --pp-paper: #f6efe4;
+  --pp-line: #eaded2;
+  --pp-ink: #2b1b1d;
+  --pp-muted: #7c6a66;
+
+  /* Tile tones (product backgrounds) */
+  --pp-tone-blush: #f2dedb;
+  --pp-tone-rose: #ead1cf;
+  --pp-tone-sand: #ecdfcc;
+  --pp-tone-stone: #e3ddd8;
+  --pp-tone-cream: #f5ecdc;
+  --pp-tone-sage: #dfe2d4;
+
+  /* Feedback */
+  --pp-success: #4f6b4a;
+  --pp-warning: #a26a1c;
+  --pp-danger: #a3242c;
+
+  /* Type */
+  --pp-font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --pp-font-body: 'Lato', system-ui, sans-serif;
+}

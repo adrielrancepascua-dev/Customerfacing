@@ -1,0 +1,199 @@
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/lato/300.css';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';
+@import './theme/theme.css';
+@import 'tailwindcss';
+
+@theme inline {
+  --color-maroon: var(--pp-maroon);
+  --color-maroon-deep: var(--pp-maroon-deep);
+  --color-maroon-ink: var(--pp-maroon-ink);
+  --color-maroon-soft: var(--pp-maroon-soft);
+  --color-gold: var(--pp-gold);
+  --color-ivory: var(--pp-ivory);
+  --color-cream: var(--pp-cream);
+  --color-paper: var(--pp-paper);
+  --color-line: var(--pp-line);
+  --color-ink: var(--pp-ink);
+  --color-muted: var(--pp-muted);
+  --color-tone-blush: var(--pp-tone-blush);
+  --color-tone-rose: var(--pp-tone-rose);
+  --color-tone-sand: var(--pp-tone-sand);
+  --color-tone-stone: var(--pp-tone-stone);
+  --color-tone-cream: var(--pp-tone-cream);
+  --color-tone-sage: var(--pp-tone-sage);
+  --color-success: var(--pp-success);
+  --color-warning: var(--pp-warning);
+  --color-danger: var(--pp-danger);
+  --font-display: var(--pp-font-display);
+  --font-sans: var(--pp-font-body);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    background: var(--pp-ivory);
+  }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-weight: 400;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-weight: 500;
+  }
+  /* Cormorant's default old-style figures read oddly in prices and counts. */
+  .font-display, h1, h2, h3, h4 {
+    --tw-numeric-figure: lining-nums;
+    font-variant-numeric: lining-nums;
+    font-feature-settings: 'lnum' 1;
+  }
+  ::selection {
+    background: var(--pp-maroon);
+    color: var(--pp-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--pp-maroon);
+    outline-offset: 3px;
+  }
+  input, textarea, select, button {
+    font: inherit;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 px-7 text-[12px] font-bold uppercase tracking-[0.24em] transition duration-300 select-none;
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+}
+
+@layer components {
+  /* Letter-spaced small caps used throughout (the Fig & Vine look). */
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.32em];
+  }
+  .caps {
+    @apply uppercase tracking-[0.22em];
+  }
+
+  .btn-primary {
+    @apply btn bg-maroon text-cream shadow-[0_10px_30px_-12px_rgba(95,15,22,0.7)] hover:bg-maroon-deep disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-cream {
+    @apply btn bg-cream text-maroon hover:bg-white;
+  }
+  .btn-outline {
+    @apply btn border border-maroon/40 text-maroon hover:border-maroon hover:bg-maroon/5;
+  }
+  .btn-ghost-light {
+    @apply btn border border-cream/50 text-cream hover:bg-cream/10;
+  }
+
+  .field-label {
+    @apply mb-2 block text-[11px] font-bold uppercase tracking-[0.2em] text-muted;
+  }
+  .field {
+    @apply w-full rounded-none border-0 border-b border-line bg-transparent px-0 py-3 text-[16px] text-ink outline-none transition placeholder:text-muted/50 focus:border-maroon;
+  }
+  .field-box {
+    @apply w-full rounded-sm border border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-muted/50 focus:border-maroon focus:ring-2 focus:ring-maroon/10;
+  }
+  .field-error {
+    @apply mt-2 flex items-start gap-1.5 text-[13px] text-danger;
+  }
+
+  .card {
+    @apply border border-line bg-white;
+  }
+
+  .ornament {
+    @apply flex items-center justify-center gap-4 text-gold;
+  }
+  .ornament::before, .ornament::after {
+    content: '';
+    @apply h-px w-14 bg-current opacity-60;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes drift {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(40px, 110vh, 0) rotate(320deg); opacity: 0; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-fade { animation: fade 0.6s ease-out both; }
+.animate-sway { animation: sway 7s ease-in-out infinite; transform-origin: 50% 90%; }
+.animate-pop { animation: pop 0.35s ease-out; }
+.delay-1 { animation-delay: 0.12s; }
+.delay-2 { animation-delay: 0.24s; }
+.delay-3 { animation-delay: 0.36s; }
+.delay-4 { animation-delay: 0.48s; }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--pp-paper) 0%, var(--pp-cream) 50%, var(--pp-paper) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Leaflet (delivery pin) */
+.leaflet-container { font-family: var(--pp-font-body); background: var(--pp-paper); }
+
+/* Pages with a fixed bottom action bar on phones reserve room for it. */
+@media (max-width: 1023px) {
+  body.has-sticky-bar {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

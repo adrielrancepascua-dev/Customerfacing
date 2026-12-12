@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { findProduct, PRODUCTS } from '../shared/catalog.js';
+import {
+  canTransition,
+  isValidMobile,
+  isWellFormedToken,
+  makeReference,
+  makeToken,
+  normalizeCheckout,
+  validateCheckout,
+} from '../shared/orders.js';
+import { computeDownpayment, defaultSelections, priceBag, priceConfiguration, startingPrice } from '../shared/pricing.js';
+import { DEFAULT_SETTINGS } from '../shared/settings.js';
+
+const tulip = findProduct('tulip')!;
+
+test('every product has a valid default configuration', () => {
+  for (const product of PRODUCTS) {
+    const priced = priceConfiguration(product, defaultSelections(product));
+    assert.equal(priced.ok, true, `${product.slug}: ${JSON.stringify(priced.errors)}`);
+    assert.ok(priced.unitPrice > 0, product.slug);
+    assert.ok(startingPrice(product) <= priced.unitPrice, product.slug);
+  }
+});
+
+test('flower colours must add up to the stem count', () => {
+  const short = priceConfiguration(tulip, { stems: '12', wrapper: 'blush', colors: { pink: 5, white: 5 }, addons: {} });
+  assert.equal(short.ok, false);
+  assert.match(short.errors[0].message, /Add 2 more stems/);
+
+  const over = priceConfiguration(tulip, { stems: '6', wrapper: 'blush', colors: { pink: 5, white: 5 }, addons: {} });
+  assert.match(over.errors[0].message, /Remove 4 stems/);
+
+  const ok = priceConfiguration(tulip, { stems: '12', wrapper: 'blush', colors: { pink: 6, violet: 6 }, addons: {} });
+  assert.equal(ok.ok, true);
+});
+
+test('prices come from the catalog, including add-ons', () => {
+  const priced = priceConfiguration(tulip, { stems: '12', wrapper: 'noir', colors: { pink: 12 }, addons: { 'ferrero-3': 2 } });
+  assert.equal(priced.unitPrice, 2500 + 180 * 2);
+});
+
+test('unknown colours, wrappers and add-on limits are rejected', () => {
+  assert.equal(priceConfiguration(tulip, { stems: '12', wrapper: 'gold', colors: { pink: 12 }, addons: {} }).ok, false);
+  assert.equal(priceConfiguration(tulip, { stems: '12', wrapper: 'blush', colors: { blue: 12 }, addons: {} }).ok, false);
+  assert.equal(priceConfiguration(tulip, { stems: '12', wrapper: 'blush', colors: { pink: 12 }, addons: { teddy: 9 } }).ok, false);
+  assert.equal(priceConfiguration(tulip, { stems: '7', wrapper: 'blush', colors: { pink: 7 }, addons: {} }).ok, false);
+});
+
+test('priceBag ignores any price the browser sends', () => {
+  const bag = priceBag([{ productSlug: 'tulip', quantity: 2, selections: { stems: '6', wrapper: 'ivory', colors: { yellow: 6 } }, unitPrice: 1 }]);
+  assert.equal(bag.ok, true);
+  assert.equal(bag.subtotal, 1350 * 2);
+  assert.equal(priceBag([]).ok, false);
+  assert.equal(priceBag([{ productSlug: 'nope', quantity: 1, selections: {} }]).ok, false);
+  assert.equal(priceBag([{ productSlug: 'tulip', quantity: 0, selections: defaultSelections(tulip) }]).ok, false);
+});
+
+test('status machine only allows the documented transitions', () => {
+  assert.ok(canTransition('pending', 'confirmed'));
+  assert.ok(canTransition('confirmed', 'payment_submitted'));
+  assert.ok(canTransition('payment_submitted', 'paid'));
+  assert.ok(canTransition('confirmed', 'expired'));
+  assert.ok(!canTransition('pending', 'paid'));
+  assert.ok(!canTransition('cancelled', 'confirmed'));
+  assert.ok(!canTransition('paid', 'pending'));
+});
+
+test('tokens are long and random; references are short', () => {
+  const bytes = new Uint8Array(32).map((_, i) => (i * 37) % 256);
+  const token = makeToken(bytes);
+  assert.equal(token.length, 43);
+  assert.ok(isWellFormedToken(token));
+  assert.ok(!isWellFormedToken('12345'));
+  assert.match(makeReference(new Uint8Array([1, 2, 3, 4, 5, 6])), /^PP-[2-9A-Z]{6}$/);
+});
+
+test('downpayment rounds up', () => {
+  assert.equal(computeDownpayment(3931, 50), 1966);
+  assert.equal(computeDownpayment(0, 50), 0);
+});
+
+test('checkout validation', () => {
+  const base = normalizeCheckout({
+    branchId: 'branch-dagupan',
+    fulfillment: 'delivery',
+    date: DEFAULT_SETTINGS.fulfillmentDates[0],
+    customerName: 'Juan',
+    email: 'juan@example.com',
+    emailConfirm: 'JUAN@example.com ',
+    mobile: '+63 917 123 4567',
+    recipientName: 'Maria',
+    recipientMobile: '09171112222',
+    address: '12 Arellano St, Dagupan',
+    lat: 16.04,
+    lng: 120.33,
+    lines: [{ productSlug: 'tulip', quantity: 1, selections: defaultSelections(tulip) }],
+  });
+  const now = new Date('2027-01-10T00:00:00+08:00');
+  assert.deepEqual(validateCheckout(base, DEFAULT_SETTINGS, {}, now), {});
+  assert.equal(base.mobile, '09171234567');
+
+  const mismatch = validateCheckout({ ...base, emailConfirm: 'x@example.com' }, DEFAULT_SETTINGS, {}, now);
+  assert.ok(mismatch.emailConfirm);
+
+  const noPin = validateCheckout({ ...base, lat: null, lng: null }, DEFAULT_SETTINGS, {}, now);
+  assert.ok(noPin.lat);
+
+  const full = validateCheckout(base, { ...DEFAULT_SETTINGS, dailyCap: 1 }, { [`branch-dagupan|${base.date}`]: 1 }, now);
+  assert.match(full.date ?? '', /fully booked/);
+
+  const late = validateCheckout(base, DEFAULT_SETTINGS, {}, new Date('2027-02-12T08:00:00+08:00'));
+  assert.ok(late.form);
+
+  const pickup = validateCheckout({ ...base, fulfillment: 'pickup', lat: null, lng: null, recipientName: '', recipientMobile: '', address: '' }, DEFAULT_SETTINGS, {}, now);
+  assert.deepEqual(pickup, {});
+
+  assert.ok(!isValidMobile('12345'));
+});

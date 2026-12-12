@@ -1,0 +1,442 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { AlertCircle, Check, ChevronDown } from 'lucide-react';
+import { findAddon, findProduct, PRODUCTS, type OptionDef, type Product } from '../../shared/catalog';
+import { formatPeso } from '../../shared/orders';
+import {
+  defaultSelections,
+  MAX_BOUQUETS_PER_LINE,
+  priceConfiguration,
+  quantityTarget,
+  quantityTotal,
+  type QuantityMap,
+  type Selections,
+} from '../../shared/pricing';
+import AddonArt from '../components/AddonArt';
+import BouquetArt from '../components/BouquetArt';
+import ProductCard, { TONE_CLASS } from '../components/ProductCard';
+import Stepper from '../components/Stepper';
+import { artFor } from '../lib/art-model';
+import { useBag } from '../lib/bag';
+import { useStickyBarSpace } from '../lib/sticky-bar';
+import NotFound from './NotFound';
+
+type QuantitiesOption = Extract<OptionDef, { kind: 'quantities' }>;
+
+function OptionHeading({ label, value, help }: { label: string; value?: string; help?: string }) {
+  return (
+    <div className="mb-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink">{label}</h3>
+        {value ? <span className="font-display text-[17px] italic text-maroon">{value}</span> : null}
+      </div>
+      {help ? <p className="mt-1.5 text-[13px] leading-5 text-muted">{help}</p> : null}
+    </div>
+  );
+}
+
+function PillsOption({
+  option,
+  value,
+  onChange,
+}: {
+  option: Extract<OptionDef, { kind: 'pills' }>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const isStems = option.role === 'stems';
+  const selected = option.choices.find((choice) => choice.value === value);
+  return (
+    <div>
+      <OptionHeading label={option.label} value={selected?.label} help={option.help} />
+      <div className={`grid gap-2 ${isStems ? 'grid-cols-4' : option.choices.length > 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3'}`} role="radiogroup" aria-label={option.label}>
+        {option.choices.map((choice) => {
+          const active = choice.value === value;
+          return (
+            <button
+              key={choice.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(choice.value)}
+              className={`relative flex min-h-[64px] flex-col items-center justify-center border px-2 py-3 text-center transition duration-300 ${
+                active ? 'border-maroon bg-maroon text-cream shadow-[0_10px_24px_-14px_rgba(95,15,22,0.9)]' : 'border-line bg-white text-ink hover:border-maroon/50'
+              }`}
+            >
+              {isStems ? (
+                <>
+                  <span className="font-display text-[28px] leading-none">{choice.value}</span>
+                  <span className={`mt-1 text-[9px] font-bold uppercase tracking-[0.2em] ${active ? 'text-cream/75' : 'text-muted'}`}>stems</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[12px] font-bold uppercase tracking-[0.14em]">{choice.label}</span>
+                  {choice.note ? <span className={`mt-1 text-[11px] ${active ? 'text-cream/75' : 'text-muted'}`}>{choice.note}</span> : null}
+                </>
+              )}
+              {choice.price ? (
+                <span className={`mt-1.5 text-[11px] tabular-nums ${active ? 'text-cream/85' : 'text-muted'}`}>{formatPeso(choice.price)}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function SwatchesOption({
+  option,
+  value,
+  onChange,
+}: {
+  option: Extract<OptionDef, { kind: 'swatches' }>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const selected = option.choices.find((choice) => choice.value === value);
+  return (
+    <div>
+      <OptionHeading label={option.label} value={selected?.label} help={option.help} />
+      <div className="-mx-1 flex flex-wrap gap-x-2 gap-y-3" role="radiogroup" aria-label={option.label}>
+        {option.choices.map((choice) => {
+          const active = choice.value === value;
+          return (
+            <button
+              key={choice.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={choice.label}
+              onClick={() => onChange(choice.value)}
+              className="group flex w-[58px] flex-col items-center gap-1.5 px-1"
+            >
+              <span
+                className={`flex h-11 w-11 items-center justify-center rounded-full transition duration-300 ${
+                  active ? 'ring-2 ring-maroon ring-offset-[3px] ring-offset-ivory' : 'ring-1 ring-line group-hover:ring-maroon/40'
+                }`}
+                style={{ background: choice.hex }}
+              >
+                {active ? <Check className="h-4 w-4" style={{ color: ['noir', 'maroon', 'charcoal'].includes(choice.value) ? '#fbf6ee' : '#8d1a21' }} strokeWidth={2.4} /> : null}
+              </span>
+              <span className={`text-[10px] uppercase tracking-[0.12em] ${active ? 'font-bold text-maroon' : 'text-muted'}`}>{choice.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function QuantitiesOptionView({
+  option,
+  selections,
+  onChange,
+  error,
+}: {
+  option: QuantitiesOption;
+  selections: Selections;
+  onChange: (value: QuantityMap) => void;
+  error?: string;
+}) {
+  const map = (selections[option.id] ?? {}) as QuantityMap;
+  const target = quantityTarget(option, selections);
+  const total = quantityTotal(map);
+  const complete = total === target;
+  const over = total > target;
+  const percent = target > 0 ? Math.min(100, (total / target) * 100) : 0;
+
+  return (
+    <div>
+      <OptionHeading label={option.label} help={option.help} />
+      <div className="mb-3 flex items-center gap-3">
+        <div className="h-[3px] flex-1 overflow-hidden bg-line">
+          <div
+            className={`h-full transition-all duration-500 ${over ? 'bg-danger' : complete ? 'bg-success' : 'bg-maroon'}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <span className={`shrink-0 font-display text-[18px] tabular-nums ${over ? 'text-danger' : complete ? 'text-success' : 'text-ink'}`}>
+          {total} <span className="text-muted">/ {target}</span>
+        </span>
+      </div>
+      <ul className="divide-y divide-line border-y border-line">
+        {option.choices.map((choice) => {
+          const qty = map[choice.value] ?? 0;
+          return (
+            <li key={choice.value} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="flex items-center gap-3">
+                <span className="h-7 w-7 rounded-full ring-1 ring-black/10" style={{ background: choice.hex }} />
+                <span className="text-[14px] text-ink">{choice.label}</span>
+              </span>
+              <Stepper
+                size="sm"
+                label={`${choice.label} stems`}
+                value={qty}
+                max={target}
+                disableIncrement={total >= target}
+                onChange={(next) => onChange({ ...map, [choice.value]: next })}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      {error ? (
+        <p className="field-error" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.8} />
+          {error}
+        </p>
+      ) : complete ? (
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-success">
+          <Check className="h-4 w-4" strokeWidth={2} /> Perfect — all {target} stems chosen.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function AddonsOption({
+  option,
+  value,
+  onChange,
+  error,
+}: {
+  option: Extract<OptionDef, { kind: 'addons' }>;
+  value: QuantityMap;
+  onChange: (value: QuantityMap) => void;
+  error?: string;
+}) {
+  const chosen = Object.values(value).reduce((sum, qty) => sum + qty, 0);
+  return (
+    <div>
+      <OptionHeading label={option.label} value={chosen ? `${chosen} added` : undefined} help={option.help} />
+      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
+        {option.addonIds.map((id) => {
+          const addon = findAddon(id);
+          if (!addon) return null;
+          const qty = value[id] ?? 0;
+          return (
+            <div
+              key={id}
+              className={`flex w-[210px] shrink-0 snap-start flex-col border bg-white transition sm:w-auto ${qty > 0 ? 'border-maroon' : 'border-line'}`}
+            >
+              <div className="relative flex aspect-[4/3] items-center justify-center bg-paper">
+                {addon.photo ? (
+                  <img src={addon.photo} alt={addon.name} className="h-full w-full object-cover" loading="lazy" />
+                ) : (
+                  <AddonArt art={addon.art} className="h-[70%] w-[70%]" />
+                )}
+                {qty > 0 ? (
+                  <span className="absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-maroon px-1.5 text-[11px] font-bold text-cream">{qty}</span>
+                ) : null}
+              </div>
+              <div className="flex flex-1 flex-col p-3.5">
+                <p className="font-display text-[19px] leading-tight text-ink">{addon.name}</p>
+                <p className="mt-1 flex-1 text-[12px] leading-5 text-muted">{addon.description}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-[13px] font-bold tabular-nums text-maroon">+{formatPeso(addon.price)}</span>
+                  <Stepper size="sm" label={addon.name} value={qty} max={addon.maxQty} onChange={(next) => onChange({ ...value, [id]: next })} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {error ? (
+        <p className="field-error" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.8} />
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function ProductView({ product }: { product: Product }) {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
+  const { lines, add, update } = useBag();
+  const editing = editId ? lines.find((line) => line.id === editId && line.productSlug === product.slug) : undefined;
+
+  const [selections, setSelections] = useState<Selections>(() => editing?.selections ?? defaultSelections(product));
+  const [quantity, setQuantity] = useState(editing?.quantity ?? 1);
+  const [showErrors, setShowErrors] = useState(false);
+  const [full, setFull] = useState(false);
+  const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  useStickyBarSpace();
+
+  const priced = useMemo(() => priceConfiguration(product, selections), [product, selections]);
+  const art = useMemo(() => artFor(product, selections), [product, selections]);
+  const errorFor = (id: string) => (showErrors ? priced.errors.find((error) => error.optionId === id)?.message : undefined);
+
+  useEffect(() => {
+    document.title = `${product.name} — Papers & Petals`;
+  }, [product.name]);
+
+  function setValue(id: string, value: Selections[string]) {
+    setSelections((current) => {
+      const next = { ...current, [id]: value };
+      // When the stem count changes and only one colour is in use, keep it in step.
+      for (const option of product.options) {
+        if (option.kind === 'quantities' && option.mustEqualOption === id) {
+          const map = (current[option.id] ?? {}) as QuantityMap;
+          const used = Object.entries(map).filter(([, qty]) => qty > 0);
+          if (used.length === 1) next[option.id] = { [used[0][0]]: Number(value) || 0 };
+        }
+      }
+      return next;
+    });
+  }
+
+  function submit() {
+    if (!priced.ok) {
+      setShowErrors(true);
+      const first = priced.errors[0];
+      optionRefs.current[first.optionId]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (editing) {
+      update(editing.id, { selections, quantity });
+      navigate('/bag');
+      return;
+    }
+    const ok = add({ productSlug: product.slug, quantity, selections });
+    if (!ok) setFull(true);
+  }
+
+  const related = PRODUCTS.filter((item) => item.slug !== product.slug).slice(0, 4);
+  const lineTotal = priced.unitPrice * quantity;
+
+  return (
+    <>
+      <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-8 lg:py-12">
+        {/* Visual */}
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className={`relative aspect-square overflow-hidden sm:aspect-[5/4] lg:aspect-[4/5] ${TONE_CLASS[product.tone]}`}>
+            {product.photo ? (
+              <img src={product.photo} alt={product.name} className="h-full w-full object-cover" />
+            ) : (
+              <BouquetArt
+                art={product.art}
+                colors={art.colors}
+                wrapper={art.wrapper}
+                title={`${product.name} preview`}
+                className="absolute inset-0 m-auto h-[94%] w-[94%] translate-y-[2%]"
+              />
+            )}
+            {!product.photo ? (
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ivory/85 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-maroon">
+                Live preview
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Details + form */}
+        <div className="px-5 pb-16 pt-8 sm:px-8 lg:px-0 lg:pb-10 lg:pt-0">
+          <nav className="text-[10px] uppercase tracking-[0.24em] text-muted" aria-label="Breadcrumb">
+            <Link to="/#collection" className="hover:text-maroon">Collection</Link>
+            <span className="mx-2 text-line">/</span>
+            <span className="text-ink">{product.name}</span>
+          </nav>
+          <h1 className="mt-5 text-center font-sans text-[15px] font-bold uppercase tracking-[0.3em] text-maroon lg:text-left lg:text-[17px]">
+            {product.name}
+          </h1>
+          <p className="mt-2 text-center font-display text-[34px] leading-none text-ink lg:text-left">{formatPeso(priced.unitPrice)}</p>
+          <p className="mt-2 text-center font-display text-[18px] italic text-muted lg:text-left">{product.tagline}</p>
+          <div className="mx-auto mt-6 h-px w-16 bg-line lg:mx-0" />
+          <p className="mt-6 text-[15px] leading-7 text-ink/85">{product.description}</p>
+
+          <div className="mt-10 space-y-10">
+            {product.options.map((option) => (
+              <div key={option.id} ref={(node) => { optionRefs.current[option.id] = node; }} className="scroll-mt-28">
+                {option.kind === 'pills' ? (
+                  <PillsOption option={option} value={String(selections[option.id] ?? '')} onChange={(value) => setValue(option.id, value)} />
+                ) : option.kind === 'swatches' ? (
+                  <SwatchesOption option={option} value={String(selections[option.id] ?? '')} onChange={(value) => setValue(option.id, value)} />
+                ) : option.kind === 'quantities' ? (
+                  <QuantitiesOptionView option={option} selections={selections} error={errorFor(option.id)} onChange={(value) => setValue(option.id, value)} />
+                ) : (
+                  <AddonsOption
+                    option={option}
+                    value={(selections[option.id] ?? {}) as QuantityMap}
+                    error={errorFor(option.id)}
+                    onChange={(value) => setValue(option.id, value)}
+                  />
+                )}
+              </div>
+            ))}
+
+            <div>
+              <OptionHeading label="How many bouquets" />
+              <Stepper label="bouquets" value={quantity} min={1} max={MAX_BOUQUETS_PER_LINE} onChange={setQuantity} />
+            </div>
+          </div>
+
+          <p className="mt-10 text-[11px] uppercase leading-5 tracking-[0.18em] text-maroon/80">
+            * Flowers are seasonal and hand-arranged. Shades and blooms may vary slightly from the preview.
+          </p>
+
+          {product.care?.length ? (
+            <details className="group mt-8 border-y border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-ink [&::-webkit-details-marker]:hidden">
+                Care instructions
+                <ChevronDown className="h-4 w-4 text-maroon transition group-open:rotate-180" strokeWidth={1.5} />
+              </summary>
+              <ul className="space-y-2 pb-5 text-[14px] leading-6 text-muted">
+                {product.care.map((line) => (
+                  <li key={line}>· {line}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+
+          {/* Desktop add button */}
+          <div className="mt-10 hidden lg:block">
+            <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+            {full ? <p className="field-error">Your bag is full (8 bouquets). Check out first, then place a second order.</p> : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile sticky bar */}
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur-md lg:hidden">
+        {full ? <p className="mb-2 text-center text-[12px] text-danger">Your bag is full. Check out first, then place another order.</p> : null}
+        {showErrors && !priced.ok ? <p className="mb-2 text-center text-[12px] text-danger">{priced.errors[0].message}</p> : null}
+        <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+      </div>
+
+      <section className="border-t border-line bg-paper px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-center text-[12px] font-bold uppercase tracking-[0.3em] text-maroon">You may also like</h2>
+          <div className="no-scrollbar -mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
+            {related.map((item, index) => (
+              <div key={item.slug} className="w-[62%] shrink-0 snap-start sm:w-[40%] lg:w-auto">
+                <ProductCard product={item} index={index + 2} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function AddButton({ onClick, total, editing, invalid }: { onClick: () => void; total: number; editing: boolean; invalid: boolean }) {
+  return (
+    <button type="button" onClick={onClick} className={`btn-primary w-full ${invalid ? 'opacity-70' : ''}`}>
+      {editing ? 'Update bouquet' : 'Add to bag'}
+      <span className="opacity-60">·</span>
+      <span className="tabular-nums">{formatPeso(total)}</span>
+    </button>
+  );
+}
+
+export default function ProductPage() {
+  const { slug } = useParams();
+  const product = findProduct(slug);
+  if (!product) return <NotFound title="Bouquet not found" body="This bouquet may no longer be available this season." />;
+  // key resets the form when moving between products
+  return <ProductView key={product.slug} product={product} />;
+}
