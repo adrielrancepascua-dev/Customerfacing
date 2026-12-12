@@ -79,7 +79,7 @@ export function InstagramIcon({ className = '' }: { className?: string }) {
 /** A maroon wax seal pressed with the monogram. */
 export function WaxSeal({ className = '' }: { className?: string }) {
   return (
-    <span className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+    <span className={`inline-flex items-center justify-center ${className}`} aria-hidden="true">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full drop-shadow-[0_6px_10px_rgba(61,10,15,0.35)]">
         <defs>
           <radialGradient id="pp-seal" cx="38%" cy="32%" r="75%">
@@ -107,8 +107,11 @@ export function RingText({ text, className = '' }: { text: string; className?: s
       <defs>
         <path id="pp-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
       </defs>
-      <text fill="currentColor" fontSize="14" letterSpacing="4.2" fontFamily="Lato, sans-serif" fontWeight="700">
-        <textPath href="#pp-ring">{text}</textPath>
+      <text fill="currentColor" fontSize="14" fontFamily="Lato, sans-serif" fontWeight="700">
+        {/* Stretch the letters so the words wrap the whole ring evenly. */}
+        <textPath href="#pp-ring" textLength="486" lengthAdjust="spacing">
+          {text}
+        </textPath>
       </text>
     </svg>
   );
