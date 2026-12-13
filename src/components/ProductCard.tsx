@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { WRAPPER_COLORS, type Product } from '../../shared/catalog';
+import { PRODUCTS, WRAPPER_COLORS, type Product } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import { defaultSelections, startingPrice } from '../../shared/pricing';
 import { artFor } from '../lib/art-model';
@@ -66,7 +66,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         </span>
       </div>
       <div className="px-1 pb-2 pt-4 text-center">
-        <p className="mb-1 font-display text-[14px] italic text-gold">No. {String(index + 1).padStart(2, '0')}</p>
+        <p className="mb-1 font-display text-[14px] italic text-gold">No. {String(PRODUCTS.findIndex((item) => item.slug === product.slug) + 1).padStart(2, '0')}</p>
         <h3 className="font-sans text-[11px] font-bold uppercase leading-5 tracking-[0.22em] text-maroon sm:text-[12px]">
           {product.name}
         </h3>

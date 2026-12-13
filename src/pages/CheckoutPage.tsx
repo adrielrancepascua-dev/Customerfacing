@@ -13,7 +13,9 @@ import {
   type Fulfillment,
 } from '../../shared/orders';
 import { capFor, isDateFull, isOrderingClosed } from '../../shared/settings';
+import { WaxSeal } from '../components/Brand';
 import MapPicker from '../components/MapPicker';
+import PageHeader from '../components/PageHeader';
 import { api, ApiError } from '../lib/api';
 import { useBag } from '../lib/bag';
 import { useShop } from '../lib/shop';
@@ -214,16 +216,11 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
-      <div className="text-center">
-        <p className="eyebrow text-gold">{settings.eventName}</p>
-        <h1 className="mt-3 font-display text-[44px] leading-none text-maroon sm:text-[56px]">
-          Your <em>order</em>
-        </h1>
-        <p className="mx-auto mt-4 max-w-md text-[14px] leading-6 text-muted">
-          No payment today — we'll confirm your order and email you a private link to pay your downpayment.
-        </p>
-      </div>
+    <>
+    <PageHeader eyebrow={settings.eventName} title={<>Your <em>order</em></>}>
+      No payment today — we'll confirm your order and email you a private link to pay your downpayment.
+    </PageHeader>
+    <div className="mx-auto max-w-6xl px-5 pb-16 pt-2 sm:px-8 sm:pt-4">
 
       <form
         className="mt-12 lg:grid lg:grid-cols-[1fr_380px] lg:gap-14"
@@ -426,8 +423,9 @@ export default function CheckoutPage() {
         {/* Summary */}
         <aside className="mt-12 lg:mt-0">
           <div className="lg:sticky lg:top-28">
-            <div className="border border-line bg-white p-6">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink">Order summary</h2>
+            <div className="laid-paper relative mt-6 border border-line p-6 pt-10 shadow-[0_20px_40px_-28px_rgba(61,10,15,0.45)]">
+              <WaxSeal className="absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2" />
+              <h2 className="text-center font-display text-[24px] italic leading-none text-maroon">Order summary</h2>
               <ul className="mt-5 space-y-4">
                 {lines.map((line) => (
                   <li key={line.id} className="flex gap-3">
@@ -496,5 +494,6 @@ export default function CheckoutPage() {
         </div>
       </form>
     </div>
+    </>
   );
 }
