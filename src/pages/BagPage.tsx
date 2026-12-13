@@ -4,8 +4,7 @@ import { findProduct } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import { isOrderingClosed } from '../../shared/settings';
 import BouquetArt from '../components/BouquetArt';
-import { Monogram, WaxSeal } from '../components/Brand';
-import PageHeader from '../components/PageHeader';
+import { Monogram } from '../components/Brand';
 import { TONE_CLASS } from '../components/ProductCard';
 import Stepper from '../components/Stepper';
 import { artFor } from '../lib/art-model';
@@ -18,7 +17,7 @@ export function LineThumb({ line, className = 'h-28 w-24' }: { line: Pick<Priced
   if (!product) return <div className={`${className} bg-paper`} />;
   const art = artFor(product, line.selections);
   return (
-    <div className={`arch relative shrink-0 overflow-hidden ${TONE_CLASS[product.tone]} ${className}`}>
+    <div className={`relative shrink-0 overflow-hidden ${TONE_CLASS[product.tone]} ${className}`}>
       {product.photo ? (
         <img src={product.photo} alt="" className="h-full w-full object-cover" />
       ) : (
@@ -38,7 +37,7 @@ export default function BagPage() {
 
   if (lines.length === 0) {
     return (
-      <section className="relative overflow-hidden bg-tone-blush px-6 py-24 text-center">
+      <section className="px-6 py-24 text-center">
         <Monogram tone="maroon" className="mx-auto h-20 w-auto opacity-80" />
         <h1 className="mt-8 font-display text-[42px] leading-tight text-maroon">Your bag is empty</h1>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-7 text-muted">Every great love story starts with a single bloom.</p>
@@ -50,9 +49,13 @@ export default function BagPage() {
   }
 
   return (
-    <>
-    <PageHeader eyebrow={`${count} bouquet${count === 1 ? '' : 's'}`} title={<>Your <em>bag</em></>} />
-    <section className="mx-auto max-w-5xl px-5 pb-16 pt-6 sm:px-8 sm:pt-8">
+    <section className="mx-auto max-w-5xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
+      <div className="text-center">
+        <p className="eyebrow text-gold">{count} bouquet{count === 1 ? '' : 's'}</p>
+        <h1 className="mt-3 font-display text-[44px] leading-none text-maroon sm:text-[56px]">
+          Your <em>bag</em>
+        </h1>
+      </div>
 
       <div className="mt-10 lg:grid lg:grid-cols-[1fr_340px] lg:gap-12">
         <ul className="divide-y divide-line border-y border-line">
@@ -92,9 +95,8 @@ export default function BagPage() {
         </ul>
 
         <aside className="mt-8 lg:mt-0">
-          <div className="laid-paper relative mt-6 border border-line p-6 pt-10 shadow-[0_20px_40px_-28px_rgba(61,10,15,0.45)] lg:mt-6">
-            <WaxSeal className="absolute -top-7 left-1/2 h-14 w-14 -translate-x-1/2" />
-            <h2 className="text-center font-display text-[24px] italic leading-none text-maroon">Summary</h2>
+          <div className="border border-line bg-white p-6">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink">Summary</h2>
             <div className="mt-5 flex justify-between text-[14px]">
               <span className="text-muted">Subtotal</span>
               <span className="tabular-nums">{formatPeso(subtotal)}</span>
@@ -129,6 +131,5 @@ export default function BagPage() {
         </button>
       </div>
     </section>
-    </>
   );
 }

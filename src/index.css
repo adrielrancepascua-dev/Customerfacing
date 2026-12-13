@@ -256,20 +256,6 @@
   color: transparent;
 }
 
-/* Numbered option steps on the product page (01, 02, …). */
-.opt-steps { counter-reset: opt; }
-.opt-step { counter-increment: opt; display: flex; align-items: baseline; gap: 0.6rem; }
-.opt-step::before {
-  content: counter(opt, decimal-leading-zero);
-  font-family: var(--pp-font-display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 20px;
-  letter-spacing: 0;
-  color: var(--pp-gold);
-  font-variant-numeric: lining-nums;
-}
-
 /* Leaflet (delivery pin) */
 .leaflet-container { font-family: var(--pp-font-body); background: var(--pp-paper); }
 

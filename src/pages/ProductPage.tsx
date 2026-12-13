@@ -14,7 +14,6 @@ import {
 } from '../../shared/pricing';
 import AddonArt from '../components/AddonArt';
 import BouquetArt from '../components/BouquetArt';
-import { Sparkle } from '../components/Brand';
 import ProductCard, { TONE_CLASS } from '../components/ProductCard';
 import Stepper from '../components/Stepper';
 import { artFor } from '../lib/art-model';
@@ -28,7 +27,7 @@ function OptionHeading({ label, value, help }: { label: string; value?: string; 
   return (
     <div className="mb-4">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="opt-step text-[11px] font-bold uppercase tracking-[0.24em] text-ink">{label}</h3>
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink">{label}</h3>
         {value ? <span className="font-display text-[17px] italic text-maroon">{value}</span> : null}
       </div>
       {help ? <p className="mt-1.5 text-[13px] leading-5 text-muted">{help}</p> : null}
@@ -314,30 +313,21 @@ function ProductView({ product }: { product: Product }) {
       <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-8 lg:py-12">
         {/* Visual */}
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className={`relative overflow-hidden px-10 pb-12 pt-8 sm:px-24 lg:px-12 lg:pb-14 lg:pt-12 ${TONE_CLASS[product.tone]}`}>
-            <div className="wrap-paper pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
-            <div className="arch relative mx-auto aspect-[4/5] max-w-[360px] overflow-hidden border border-white/80 bg-white/20 lg:max-w-[420px]">
-              <div className="arch pointer-events-none absolute inset-[6px] z-10 border border-white/60" aria-hidden="true" />
-              {product.photo ? (
-                <img src={product.photo} alt={product.name} className="h-full w-full object-cover" />
-              ) : (
-                <BouquetArt
-                  art={product.art}
-                  colors={art.colors}
-                  wrapper={art.wrapper}
-                  title={`${product.name} preview`}
-                  className="absolute inset-0 m-auto h-[94%] w-[94%] translate-y-[4%]"
-                />
-              )}
-              {product.badge ? (
-                <span className="absolute left-1/2 top-[9%] z-10 -translate-x-1/2 whitespace-nowrap bg-maroon px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-cream">
-                  {product.badge}
-                </span>
-              ) : null}
-            </div>
+          <div className={`relative aspect-square overflow-hidden sm:aspect-[5/4] lg:aspect-[4/5] ${TONE_CLASS[product.tone]}`}>
+            {product.photo ? (
+              <img src={product.photo} alt={product.name} className="h-full w-full object-cover" />
+            ) : (
+              <BouquetArt
+                art={product.art}
+                colors={art.colors}
+                wrapper={art.wrapper}
+                title={`${product.name} preview`}
+                className="absolute inset-0 m-auto h-[94%] w-[94%] translate-y-[2%]"
+              />
+            )}
             {!product.photo ? (
-              <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.28em] text-maroon/70">
-                ✦ Live preview — changes as you choose ✦
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ivory/85 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-maroon">
+                Live preview
               </span>
             ) : null}
           </div>
@@ -350,22 +340,15 @@ function ProductView({ product }: { product: Product }) {
             <span className="mx-2 text-line">/</span>
             <span className="text-ink">{product.name}</span>
           </nav>
-          <p className="mt-6 text-center font-display text-[16px] italic text-gold lg:text-left">
-            No. {String(PRODUCTS.findIndex((item) => item.slug === product.slug) + 1).padStart(2, '0')}
-          </p>
-          <h1 className="mt-1 text-center font-display text-[42px] leading-[1] text-maroon lg:text-left lg:text-[52px]">
+          <h1 className="mt-5 text-center font-sans text-[15px] font-bold uppercase tracking-[0.3em] text-maroon lg:text-left lg:text-[17px]">
             {product.name}
           </h1>
-          <p className="mt-3 text-center font-display text-[19px] italic text-muted lg:text-left">{product.tagline}</p>
-          <p className="mt-4 text-center font-display text-[30px] leading-none tabular-nums text-ink lg:text-left">{formatPeso(priced.unitPrice)}</p>
-          <div className="mt-6 flex items-center justify-center gap-3 text-gold lg:justify-start">
-            <span className="h-px w-10 bg-current opacity-50" />
-            <Sparkle className="h-2.5 w-2.5" />
-            <span className="h-px w-10 bg-current opacity-50" />
-          </div>
+          <p className="mt-2 text-center font-display text-[34px] leading-none text-ink lg:text-left">{formatPeso(priced.unitPrice)}</p>
+          <p className="mt-2 text-center font-display text-[18px] italic text-muted lg:text-left">{product.tagline}</p>
+          <div className="mx-auto mt-6 h-px w-16 bg-line lg:mx-0" />
           <p className="mt-6 text-[15px] leading-7 text-ink/85">{product.description}</p>
 
-          <div className="opt-steps mt-10 space-y-10">
+          <div className="mt-10 space-y-10">
             {product.options.map((option) => (
               <div key={option.id} ref={(node) => { optionRefs.current[option.id] = node; }} className="scroll-mt-28">
                 {option.kind === 'pills' ? (
@@ -426,10 +409,7 @@ function ProductView({ product }: { product: Product }) {
 
       <section className="border-t border-line bg-paper px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <p className="eyebrow text-center text-gold">More from the collection</p>
-          <h2 className="mt-3 text-center font-display text-[38px] leading-none text-maroon sm:text-[48px]">
-            You may also <em>love</em>
-          </h2>
+          <h2 className="text-center text-[12px] font-bold uppercase tracking-[0.3em] text-maroon">You may also like</h2>
           <div className="no-scrollbar -mx-4 mt-10 flex snap-x gap-4 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
             {related.map((item, index) => (
               <div key={item.slug} className="w-[62%] shrink-0 snap-start sm:w-[40%] lg:w-auto">
