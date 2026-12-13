@@ -74,10 +74,10 @@ function Hero() {
             <br />
             <span className="foil italic">in full bloom</span>
           </h1>
-          <p className="animate-rise delay-2 mx-auto mt-6 max-w-md text-[15px] leading-7 text-cream/80 lg:mx-0 sm:text-[16px]">
+          <p className="animate-rise delay-2 mx-auto mt-6 hidden max-w-md text-[16px] leading-7 text-cream/80 lg:mx-0 lg:block">
             {settings.eventTagline} Hand-tied in Dagupan, San Carlos &amp; Urdaneta — picked up or delivered on the day that matters.
           </p>
-          <div className="animate-rise delay-3 mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="animate-rise delay-3 mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:justify-start">
             <a href="#collection" className="btn-cream w-full sm:w-auto">
               {closed ? 'View the collection' : 'Pre-order a bouquet'}
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
@@ -86,10 +86,13 @@ function Hero() {
               How it works
             </a>
           </div>
+          <p className="animate-rise delay-4 mx-auto mt-7 max-w-md text-[15px] leading-7 text-cream/80 sm:text-[16px] lg:hidden">
+            {settings.eventTagline} Hand-tied in Dagupan, San Carlos &amp; Urdaneta — picked up or delivered on the day that matters.
+          </p>
         </div>
 
-        <div className="animate-fade order-1 relative mx-auto w-[80%] max-w-[360px] lg:order-2 lg:w-full lg:max-w-[440px]">
-          <p className="mb-5 flex items-center justify-center gap-3 text-gold lg:hidden">
+        <div className="animate-fade order-1 relative mx-auto w-[68%] max-w-[340px] sm:w-[80%] lg:order-2 lg:w-full lg:max-w-[440px]">
+          <p className="-mx-12 mb-5 flex items-center justify-center gap-3 whitespace-nowrap text-gold lg:hidden">
             <Sparkle className="h-2.5 w-2.5" />
             <span className="eyebrow">{settings.eventName}</span>
             <Sparkle className="h-2.5 w-2.5" />
