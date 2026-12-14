@@ -81,7 +81,8 @@ export function WaxSeal({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center justify-center rounded-full bg-maroon ${className}`} aria-hidden="true">
       <span className="absolute inset-[5%] rounded-full border border-cream/70" />
-      <img src="/brand/monogram-cream.png" alt="" className="relative h-[66%] w-auto" draggable={false} />
+      {/* The PNG includes the sprig on the left, so nudge it to centre the oval. */}
+      <img src="/brand/monogram-cream.png" alt="" className="relative h-[66%] w-auto -translate-x-[10%]" draggable={false} />
     </span>
   );
 }

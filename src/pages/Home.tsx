@@ -116,7 +116,7 @@ function Hero() {
               className="animate-spin-slow absolute inset-0 h-full w-full text-gold"
             />
             <span className="absolute inset-[19%] rounded-full border border-gold/70 bg-maroon shadow-[0_0_0_4px_rgba(141,26,33,0.9)]" aria-hidden="true" />
-            <Monogram className="absolute inset-0 m-auto h-[50%] w-auto" />
+            <Monogram className="absolute inset-0 m-auto h-[50%] w-auto -translate-x-[10%]" />
           </div>
         </div>
       </div>

@@ -4,7 +4,6 @@ import { Check, Menu, ShoppingBag, X } from 'lucide-react';
 import { BRANCHES } from '../../shared/branches';
 import { formatDateLong, formatPeso } from '../../shared/orders';
 import { isOrderingClosed } from '../../shared/settings';
-import { IS_DEMO } from '../lib/api';
 import { useBag } from '../lib/bag';
 import { useShop } from '../lib/shop';
 import { FacebookIcon, InstagramIcon, Monogram, Wordmark } from './Brand';
@@ -239,15 +238,6 @@ function Footer() {
   );
 }
 
-function DemoBanner() {
-  if (!IS_DEMO) return null;
-  return (
-    <div className="bg-gold/15 px-4 py-2 text-center text-[12px] text-ink">
-      <strong className="font-bold">Preview mode</strong> — orders are saved on this device only. Nothing is sent to the shop.
-    </div>
-  );
-}
-
 export default function Layout() {
   const location = useLocation();
   useEffect(() => {
@@ -263,7 +253,6 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <DemoBanner />
       <AnnouncementBar />
       <Header />
       <AddedToast />
