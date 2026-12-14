@@ -15,10 +15,10 @@ export function Monogram({ tone = 'cream', className = '' }: { tone?: 'cream' | 
 export function Wordmark({ tone = 'cream', compact = false }: { tone?: 'cream' | 'maroon'; compact?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="Papers & Petals — home">
-      <Monogram tone={tone} className={compact ? 'h-9 w-auto' : 'h-11 w-auto'} />
+      <Monogram tone={tone} className={compact ? 'h-11 w-auto sm:h-12' : 'h-12 w-auto'} />
       <span
         className={`font-display leading-none tracking-[0.16em] ${tone === 'cream' ? 'text-cream' : 'text-maroon'} ${
-          compact ? 'text-[17px]' : 'text-[19px] sm:text-[22px]'
+          compact ? 'text-[17px] sm:text-[20px]' : 'text-[19px] sm:text-[22px]'
         }`}
       >
         PAPERS <span className="italic tracking-normal">&amp;</span> PETALS
@@ -76,26 +76,12 @@ export function InstagramIcon({ className = '' }: { className?: string }) {
   );
 }
 
-/** A maroon wax seal pressed with the monogram. */
+/** Flat round badge with the monogram (the brand's seal, kept 2D and crisp). */
 export function WaxSeal({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center justify-center ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full drop-shadow-[0_6px_10px_rgba(61,10,15,0.35)]">
-        <defs>
-          <radialGradient id="pp-seal" cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stopColor="#b3343c" />
-            <stop offset="55%" stopColor="#8d1a21" />
-            <stop offset="100%" stopColor="#5f0f16" />
-          </radialGradient>
-        </defs>
-        <path
-          d="M50 2 C60 4 64 1 71 7 C79 9 83 12 87 20 C94 26 95 32 96 41 C100 49 97 56 96 63 C95 72 90 77 85 84 C79 90 73 93 64 95 C56 99 48 97 40 96 C31 95 25 91 18 86 C11 80 7 74 5 65 C1 57 3 49 3 41 C5 32 8 26 14 19 C20 12 27 9 35 6 C41 3 45 1 50 2Z"
-          fill="url(#pp-seal)"
-        />
-        <circle cx="50" cy="50" r="33" fill="none" stroke="#5f0f16" strokeWidth="2.2" opacity="0.7" />
-        <circle cx="50" cy="50" r="33" fill="none" stroke="#c9585f" strokeWidth="0.8" opacity="0.6" transform="translate(-0.8 -0.8)" />
-      </svg>
-      <img src="/brand/monogram-cream.png" alt="" className="relative h-[52%] w-auto opacity-90" draggable={false} />
+    <span className={`inline-flex items-center justify-center rounded-full bg-maroon ${className}`} aria-hidden="true">
+      <span className="absolute inset-[5%] rounded-full border border-cream/70" />
+      <img src="/brand/monogram-cream.png" alt="" className="relative h-[66%] w-auto" draggable={false} />
     </span>
   );
 }

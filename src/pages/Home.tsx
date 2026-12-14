@@ -109,13 +109,14 @@ function Hero() {
               title="A bouquet of eighteen red roses"
             />
           </div>
-          {/* Turning badge with wax seal */}
-          <div className="absolute -right-4 top-[14%] h-[96px] w-[96px] sm:-right-10 sm:h-32 sm:w-32">
+          {/* Turning ring around the plain logo */}
+          <div className="absolute -right-6 top-[10%] h-[132px] w-[132px] sm:-right-12 sm:h-40 sm:w-40">
             <RingText
               text="HAND-TIED ✦ PRE-ORDER ✦ PAPERS & PETALS ✦ "
               className="animate-spin-slow absolute inset-0 h-full w-full text-gold"
             />
-            <WaxSeal className="absolute inset-0 m-auto h-[54%] w-[54%]" />
+            <span className="absolute inset-[19%] rounded-full border border-gold/70 bg-maroon shadow-[0_0_0_4px_rgba(141,26,33,0.9)]" aria-hidden="true" />
+            <Monogram className="absolute inset-0 m-auto h-[50%] w-auto" />
           </div>
         </div>
       </div>

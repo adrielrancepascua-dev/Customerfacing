@@ -34,6 +34,7 @@ export interface ShopSettings {
   pickupNote: string;
   /** Keyed by branch id; "*" is the fallback for every branch. */
   paymentMethods: Record<string, PaymentMethod[]>;
+  /** Optional: left empty while the shop has no official email; customers message on Facebook/Instagram. */
   contactEmail: string;
   facebookUrl: string;
   instagramUrl: string;
@@ -63,9 +64,9 @@ export const DEFAULT_SETTINGS: ShopSettings = {
       },
     ],
   },
-  contactEmail: 'hello@papersandpetals.ph',
-  facebookUrl: 'https://www.facebook.com/',
-  instagramUrl: 'https://www.instagram.com/',
+  contactEmail: '',
+  facebookUrl: 'https://www.facebook.com/share/1BZWfZeYod/',
+  instagramUrl: 'https://www.instagram.com/papersandpetalsph',
 };
 
 export function mergeSettings(stored: Partial<ShopSettings> | null | undefined): ShopSettings {

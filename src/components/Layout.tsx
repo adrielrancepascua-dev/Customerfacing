@@ -214,7 +214,11 @@ function Footer() {
           <p className="eyebrow text-cream/60">Help</p>
           <ul className="mt-5 space-y-3 text-[14px] text-cream/90">
             <li><a href="/#faq" className="hover:underline">Questions</a></li>
-            <li><a href={`mailto:${settings.contactEmail}`} className="hover:underline">{settings.contactEmail}</a></li>
+            <li><a href={settings.facebookUrl} target="_blank" rel="noreferrer" className="hover:underline">Message us on Facebook</a></li>
+            <li><a href={settings.instagramUrl} target="_blank" rel="noreferrer" className="hover:underline">Instagram @papersandpetalsph</a></li>
+            {settings.contactEmail ? (
+              <li><a href={`mailto:${settings.contactEmail}`} className="hover:underline">{settings.contactEmail}</a></li>
+            ) : null}
           </ul>
           <div className="mt-6 flex gap-3">
             <a href={settings.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/30 transition hover:bg-cream/10">
