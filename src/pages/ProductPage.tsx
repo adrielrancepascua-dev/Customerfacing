@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Check, ChevronDown } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, X } from 'lucide-react';
 import { findAddon, findProduct, PRODUCTS, type OptionDef, type Product } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import {
@@ -9,6 +10,7 @@ import {
   priceConfiguration,
   quantityTarget,
   quantityTotal,
+  type LineDetail,
   type QuantityMap,
   type Selections,
 } from '../../shared/pricing';
@@ -253,6 +255,135 @@ function AddonsOption({
   );
 }
 
+/**
+ * Phones only: once the big preview scrolls away, a small arched preview
+ * slides into the "Add to bag" bar and redraws with every choice. Tapping it
+ * opens a larger view with a summary of the choices so far.
+ */
+function FloatingPreview({
+  product,
+  colors,
+  wrapper,
+  visible,
+  details,
+  price,
+}: {
+  product: Product;
+  colors: string[];
+  wrapper?: string;
+  visible: boolean;
+  details: LineDetail[];
+  price: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const [bump, setBump] = useState(false);
+  const signature = `${colors.join(',')}|${wrapper ?? ''}`;
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setBump(true);
+    const timer = setTimeout(() => setBump(false), 450);
+    return () => clearTimeout(timer);
+  }, [signature]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const art = (className: string) =>
+    product.photo ? (
+      <img src={product.photo} alt="" className="h-full w-full object-cover" />
+    ) : (
+      <BouquetArt art={product.art} colors={colors} wrapper={wrapper} className={className} />
+    );
+
+  return (
+    <>
+      {/* Docked in the "Add to bag" bar so it never covers the options */}
+      <div
+        className={`relative shrink-0 self-end transition-[width,margin,opacity] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+          visible ? 'mr-3 w-[60px] opacity-100' : 'mr-0 w-0 opacity-0'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="See your bouquet preview"
+          tabIndex={visible ? 0 : -1}
+          className="absolute bottom-0 left-0 block w-[60px]"
+        >
+          <span
+            className={`arch relative block h-[86px] w-[60px] overflow-hidden border-2 border-white shadow-[0_10px_24px_-10px_rgba(61,10,15,0.55)] ring-1 ring-gold/60 ${TONE_CLASS[product.tone]} ${
+              bump ? 'animate-pop' : ''
+            }`}
+          >
+            {visible ? art('absolute inset-0 m-auto h-[100%] w-[100%] translate-y-[4%]') : null}
+          </span>
+          <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-maroon px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.18em] text-cream">
+            Preview
+          </span>
+        </button>
+      </div>
+
+      {/* Enlarged view (portalled: the bar's blur would otherwise trap it) */}
+      {createPortal(
+      <div className={`fixed inset-0 z-[70] lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
+        <div
+          className={`absolute inset-0 bg-maroon-ink/60 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+          onClick={() => setOpen(false)}
+        />
+        <div
+          role="dialog"
+          aria-label="Your bouquet preview"
+          className={`safe-bottom absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto bg-ivory px-6 pt-5 transition-transform duration-400 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+            open ? 'translate-y-0' : 'translate-y-full'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <p className="eyebrow text-gold">Your bouquet so far</p>
+            <button type="button" onClick={() => setOpen(false)} className="-mr-2 flex h-11 w-11 items-center justify-center text-maroon" aria-label="Close preview">
+              <X className="h-5 w-5" strokeWidth={1.5} />
+            </button>
+          </div>
+          <div className={`arch relative mx-auto mt-2 aspect-[4/5] w-[70%] max-w-[300px] overflow-hidden border border-white ${TONE_CLASS[product.tone]}`}>
+            <div className="arch pointer-events-none absolute inset-[6px] z-10 border border-white/60" />
+            {open ? art('absolute inset-0 m-auto h-[94%] w-[94%] translate-y-[4%]') : null}
+          </div>
+          <p className="mt-5 text-center font-display text-[28px] leading-none text-maroon">{product.name}</p>
+          <p className="mt-2 text-center font-display text-[24px] tabular-nums text-ink">{formatPeso(price)}</p>
+          {details.length ? (
+            <dl className="mx-auto mt-5 max-w-sm divide-y divide-line border-y border-line text-[13px]">
+              {details.map((detail) => (
+                <div key={detail.label} className="flex justify-between gap-4 py-2.5">
+                  <dt className="shrink-0 text-muted">{detail.label}</dt>
+                  <dd className="text-right text-ink">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <button type="button" onClick={() => setOpen(false)} className="btn-outline mb-4 mt-6 w-full">
+            Keep choosing
+          </button>
+        </div>
+      </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
 function ProductView({ product }: { product: Product }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -265,7 +396,20 @@ function ProductView({ product }: { product: Product }) {
   const [showErrors, setShowErrors] = useState(false);
   const [full, setFull] = useState(false);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const visualRef = useRef<HTMLDivElement | null>(null);
+  const [previewOffscreen, setPreviewOffscreen] = useState(false);
   useStickyBarSpace();
+
+  useEffect(() => {
+    const node = visualRef.current;
+    if (!node || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setPreviewOffscreen(!entry.isIntersecting),
+      { rootMargin: '-80px 0px 0px 0px', threshold: 0.15 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const priced = useMemo(() => priceConfiguration(product, selections), [product, selections]);
   const art = useMemo(() => artFor(product, selections), [product, selections]);
@@ -313,7 +457,7 @@ function ProductView({ product }: { product: Product }) {
     <>
       <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-8 lg:py-12">
         {/* Visual */}
-        <div className="lg:sticky lg:top-28 lg:self-start">
+        <div ref={visualRef} className="lg:sticky lg:top-28 lg:self-start">
           <div className={`relative overflow-hidden px-10 pb-12 pt-8 sm:px-24 lg:px-12 lg:pb-14 lg:pt-12 ${TONE_CLASS[product.tone]}`}>
             <div className="wrap-paper pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
             <div className="arch relative mx-auto aspect-[4/5] max-w-[360px] overflow-hidden border border-white/80 bg-white/20 lg:max-w-[420px]">
@@ -421,7 +565,19 @@ function ProductView({ product }: { product: Product }) {
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur-md lg:hidden">
         {full ? <p className="mb-2 text-center text-[12px] text-danger">Your bag is full. Check out first, then place another order.</p> : null}
         {showErrors && !priced.ok ? <p className="mb-2 text-center text-[12px] text-danger">{priced.errors[0].message}</p> : null}
-        <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+        <div className="flex items-end">
+          <FloatingPreview
+            product={product}
+            colors={art.colors}
+            wrapper={art.wrapper}
+            visible={previewOffscreen}
+            details={priced.details}
+            price={lineTotal}
+          />
+          <div className="min-w-0 flex-1">
+            <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+          </div>
+        </div>
       </div>
 
       <section className="border-t border-line bg-paper px-4 py-16 sm:px-6">
