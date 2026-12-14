@@ -381,8 +381,12 @@ function Faq() {
       a: 'Your branch sets the delivery fee based on your pin and address when confirming your order, so you will see the exact amount before paying anything.',
     },
     {
+      q: 'How do I reach you?',
+      a: 'Message us on our Facebook page or on Instagram (@papersandpetalsph). Our order emails are automated, so replies to them are not read.',
+    },
+    {
       q: 'Can I change my order?',
-      a: 'Message your branch with your order reference (e.g. PP-7K2Q9M) and we will do our best before your bouquet is made.',
+      a: 'Message us on our Facebook page or Instagram (@papersandpetalsph) with your order reference (e.g. PP-7K2Q9M) and we will do our best before your bouquet is made.',
     },
   ];
   return (

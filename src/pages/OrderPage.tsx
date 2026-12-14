@@ -161,7 +161,7 @@ function heroCopy(order: PublicOrder): { eyebrow: string; title: ReactNode; body
       return {
         eyebrow: 'Cancelled',
         title: <>This order was cancelled</>,
-        body: <>{order.cancel_reason || 'Please contact your branch if you have questions.'}</>,
+        body: <>{order.cancel_reason || 'Questions? Message us on our Facebook page or Instagram (@papersandpetalsph).'}</>,
         icon: <XCircle className="h-6 w-6" strokeWidth={1.3} />,
       };
   }
