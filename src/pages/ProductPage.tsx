@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check, ChevronDown, X } from 'lucide-react';
-import { findAddon, findProduct, PRODUCTS, type OptionDef, type Product } from '../../shared/catalog';
+import { findAddon, findProduct, PRODUCTS, TERMS, type OptionDef, type Product } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import {
   defaultSelections,
-  MAX_BOUQUETS_PER_LINE,
   priceConfiguration,
   quantityTarget,
   quantityTotal,
@@ -19,7 +18,7 @@ import BouquetArt from '../components/BouquetArt';
 import { Sparkle } from '../components/Brand';
 import ProductCard, { TONE_CLASS } from '../components/ProductCard';
 import Stepper from '../components/Stepper';
-import { artFor } from '../lib/art-model';
+import { artFor, photoFor } from '../lib/art-model';
 import { useBag } from '../lib/bag';
 import { useStickyBarSpace } from '../lib/sticky-bar';
 import NotFound from './NotFound';
@@ -38,17 +37,81 @@ function OptionHeading({ label, value, help }: { label: string; value?: string; 
   );
 }
 
-function PillsOption({
+/** Fixed florist arrangements: picture cards (real photo when supplied, else the drawing). */
+function ArrangementOption({
   option,
   value,
   onChange,
+  art,
+  wrapper,
 }: {
   option: Extract<OptionDef, { kind: 'pills' }>;
   value: string;
   onChange: (value: string) => void;
+  art: Product['art'];
+  wrapper?: string;
+}) {
+  const selected = option.choices.find((choice) => choice.value === value);
+  return (
+    <div>
+      <OptionHeading label={option.label} value={selected?.label} help={option.help} />
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={option.label}>
+        {option.choices.map((choice) => {
+          const active = choice.value === value;
+          return (
+            <button
+              key={choice.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(choice.value)}
+              className={`flex flex-col border bg-white text-left transition duration-300 ${
+                active ? 'border-maroon shadow-[0_10px_24px_-14px_rgba(95,15,22,0.9)] ring-1 ring-maroon' : 'border-line hover:border-maroon/50'
+              }`}
+            >
+              <span className="relative block aspect-square overflow-hidden bg-tone-sage">
+                {choice.photo ? (
+                  <img src={choice.photo} alt={choice.label} className="h-full w-full object-cover" loading="lazy" />
+                ) : (
+                  <BouquetArt art={art} colors={choice.artColors ?? []} wrapper={wrapper} className="absolute inset-0 m-auto h-[92%] w-[92%]" />
+                )}
+                {active ? (
+                  <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-maroon text-cream">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  </span>
+                ) : null}
+              </span>
+              <span className="px-3 py-2.5">
+                <span className={`block text-[12px] font-bold uppercase tracking-[0.14em] ${active ? 'text-maroon' : 'text-ink'}`}>{choice.label}</span>
+                {choice.note ? <span className="mt-0.5 block text-[12px] text-muted">{choice.note}</span> : null}
+                {choice.price ? <span className="mt-1 block text-[12px] tabular-nums text-muted">{formatPeso(choice.price)}</span> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PillsOption({
+  option,
+  value,
+  onChange,
+  art,
+  wrapper,
+}: {
+  option: Extract<OptionDef, { kind: 'pills' }>;
+  value: string;
+  onChange: (value: string) => void;
+  art: Product['art'];
+  wrapper?: string;
 }) {
   const isStems = option.role === 'stems';
   const selected = option.choices.find((choice) => choice.value === value);
+  if (option.role === 'arrangement') {
+    return <ArrangementOption option={option} art={art} wrapper={wrapper} value={value} onChange={onChange} />;
+  }
   return (
     <div>
       <OptionHeading label={option.label} value={selected?.label} help={option.help} />
@@ -302,12 +365,7 @@ function FloatingPreview({
     };
   }, [open]);
 
-  const art = (className: string) =>
-    product.photo ? (
-      <img src={product.photo} alt="" className="h-full w-full object-cover" />
-    ) : (
-      <BouquetArt art={product.art} colors={colors} wrapper={wrapper} className={className} />
-    );
+  const art = (className: string) => <BouquetArt art={product.art} colors={colors} wrapper={wrapper} className={className} />;
 
   return (
     <>
@@ -392,7 +450,8 @@ function ProductView({ product }: { product: Product }) {
   const editing = editId ? lines.find((line) => line.id === editId && line.productSlug === product.slug) : undefined;
 
   const [selections, setSelections] = useState<Selections>(() => editing?.selections ?? defaultSelections(product));
-  const [quantity, setQuantity] = useState(editing?.quantity ?? 1);
+  // One bouquet per line (the client asked to drop the "how many" counter); edits keep the old count.
+  const quantity = editing?.quantity ?? 1;
   const [showErrors, setShowErrors] = useState(false);
   const [full, setFull] = useState(false);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -413,6 +472,8 @@ function ProductView({ product }: { product: Product }) {
 
   const priced = useMemo(() => priceConfiguration(product, selections), [product, selections]);
   const art = useMemo(() => artFor(product, selections), [product, selections]);
+  const photo = photoFor(product, selections);
+  const [showPhoto, setShowPhoto] = useState(false);
   const errorFor = (id: string) => (showErrors ? priced.errors.find((error) => error.optionId === id)?.message : undefined);
 
   useEffect(() => {
@@ -462,8 +523,8 @@ function ProductView({ product }: { product: Product }) {
             <div className="wrap-paper pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
             <div className="arch relative mx-auto aspect-[4/5] max-w-[360px] overflow-hidden border border-white/80 bg-white/20 lg:max-w-[420px]">
               <div className="arch pointer-events-none absolute inset-[6px] z-10 border border-white/60" aria-hidden="true" />
-              {product.photo ? (
-                <img src={product.photo} alt={product.name} className="h-full w-full object-cover" />
+              {photo && showPhoto ? (
+                <img src={photo} alt={`${product.name} — actual bouquet`} className="h-full w-full object-cover" />
               ) : (
                 <BouquetArt
                   art={product.art}
@@ -479,11 +540,31 @@ function ProductView({ product }: { product: Product }) {
                 </span>
               ) : null}
             </div>
-            {!product.photo ? (
+            {photo ? (
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 border border-maroon/30 bg-white/80 p-0.5 backdrop-blur-sm" role="tablist" aria-label="Bouquet view">
+                {[
+                  { id: false, label: 'Live preview' },
+                  { id: true, label: 'Actual photo' },
+                ].map((tab) => (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={showPhoto === tab.id}
+                    onClick={() => setShowPhoto(tab.id)}
+                    className={`whitespace-nowrap px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.22em] transition ${
+                      showPhoto === tab.id ? 'bg-maroon text-cream' : 'text-maroon/80'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
               <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.28em] text-maroon/70">
                 ✦ Live preview — changes as you choose ✦
               </span>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -513,7 +594,13 @@ function ProductView({ product }: { product: Product }) {
             {product.options.map((option) => (
               <div key={option.id} ref={(node) => { optionRefs.current[option.id] = node; }} className="scroll-mt-28">
                 {option.kind === 'pills' ? (
-                  <PillsOption option={option} value={String(selections[option.id] ?? '')} onChange={(value) => setValue(option.id, value)} />
+                  <PillsOption
+                    option={option}
+                    art={product.art}
+                    wrapper={art.wrapper}
+                    value={String(selections[option.id] ?? '')}
+                    onChange={(value) => setValue(option.id, value)}
+                  />
                 ) : option.kind === 'swatches' ? (
                   <SwatchesOption option={option} value={String(selections[option.id] ?? '')} onChange={(value) => setValue(option.id, value)} />
                 ) : option.kind === 'quantities' ? (
@@ -529,29 +616,23 @@ function ProductView({ product }: { product: Product }) {
               </div>
             ))}
 
-            <div>
-              <OptionHeading label="How many bouquets" />
-              <Stepper label="bouquets" value={quantity} min={1} max={MAX_BOUQUETS_PER_LINE} onChange={setQuantity} />
-            </div>
           </div>
 
           <p className="mt-10 text-[11px] uppercase leading-5 tracking-[0.18em] text-maroon/80">
             * Flowers are seasonal and hand-arranged. Shades and blooms may vary slightly from the preview.
           </p>
 
-          {product.care?.length ? (
-            <details className="group mt-8 border-y border-line">
-              <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-ink [&::-webkit-details-marker]:hidden">
-                Care instructions
-                <ChevronDown className="h-4 w-4 text-maroon transition group-open:rotate-180" strokeWidth={1.5} />
-              </summary>
-              <ul className="space-y-2 pb-5 text-[14px] leading-6 text-muted">
-                {product.care.map((line) => (
-                  <li key={line}>· {line}</li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
+          <details className="group mt-8 border-y border-line">
+            <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-ink [&::-webkit-details-marker]:hidden">
+              Terms &amp; conditions
+              <ChevronDown className="h-4 w-4 text-maroon transition group-open:rotate-180" strokeWidth={1.5} />
+            </summary>
+            <ul className="space-y-2 pb-5 text-[14px] leading-6 text-muted">
+              {TERMS.map((line) => (
+                <li key={line}>· {line}</li>
+              ))}
+            </ul>
+          </details>
 
           {/* Desktop add button */}
           <div className="mt-10 hidden lg:block">

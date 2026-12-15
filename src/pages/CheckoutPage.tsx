@@ -6,6 +6,7 @@ import {
   formatDateLong,
   formatPeso,
   LIMITS,
+  PICKUP_TIMES,
   normalizeCheckout,
   validateCheckout,
   type CheckoutErrors,
@@ -268,7 +269,7 @@ export default function CheckoutPage() {
                   {mode === 'pickup' ? <Store className="h-6 w-6 text-maroon" strokeWidth={1.3} /> : <Truck className="h-6 w-6 text-maroon" strokeWidth={1.3} />}
                   <span className="mt-3 block font-display text-[24px] leading-tight text-ink">{mode === 'pickup' ? 'Pick up' : 'Delivery'}</span>
                   <span className="mt-1 block text-[12px] leading-5 text-muted">
-                    {mode === 'pickup' ? `Any time at ${branch?.name ?? 'your branch'}` : `${settings.deliveryWindow}, fee set by branch`}
+                    {mode === 'pickup' ? `7 AM – 5 PM at ${branch?.name ?? 'your branch'}` : `${settings.deliveryWindow}, fee set by branch`}
                   </span>
                 </ChoiceCard>
               ))}
@@ -300,15 +301,24 @@ export default function CheckoutPage() {
                   We deliver between <strong className="font-bold">{settings.deliveryWindow}</strong> on your chosen day. We can't promise an exact time, but we'll email you when it's on the way.
                 </p>
               ) : (
-                <Field label="Preferred pickup time" optional hint={settings.pickupNote}>
-                  <input
+                <div data-field="preferredTime">
+                <Field label="Pickup time" error={errors.preferredTime} hint={settings.pickupNote}>
+                  <select
                     className="field-box"
                     value={draft.preferredTime}
-                    maxLength={LIMITS.preferredTime}
                     onChange={(event) => set('preferredTime', event.target.value)}
-                    placeholder="Any time — or e.g. around 4 PM"
-                  />
+                  >
+                    <option value="" disabled>
+                      Choose a time
+                    </option>
+                    {PICKUP_TIMES.map((time) => (
+                      <option key={time} value={time}>
+                        {time}
+                      </option>
+                    ))}
+                  </select>
                 </Field>
+                </div>
               )}
             </div>
           </Section>

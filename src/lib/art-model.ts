@@ -33,6 +33,17 @@ export interface ArtModel {
   wrapper?: string;
 }
 
+/** Real photo for the current choices: the chosen arrangement's photo, else the product's. */
+export function photoFor(product: Product, selections: Selections): string | undefined {
+  for (const option of product.options) {
+    if (option.kind === 'pills' && option.role === 'arrangement') {
+      const choice = option.choices.find((entry) => entry.value === selections[option.id]);
+      if (choice?.photo) return choice.photo;
+    }
+  }
+  return product.photo;
+}
+
 export function artFor(product: Product, selections: Selections): ArtModel {
   if (product.art === 'thumbelina') {
     const theme = THUMBELINA_THEMES[String(selections.theme)] ?? THUMBELINA_THEMES.blush;
@@ -55,6 +66,10 @@ export function artFor(product: Product, selections: Selections): ArtModel {
   for (const option of product.options) {
     if (option.kind === 'pills' && option.role === 'stems') {
       stems = Number(selections[option.id]) || stems;
+    }
+    if (option.kind === 'pills' && option.role === 'arrangement') {
+      const choice = option.choices.find((entry) => entry.value === selections[option.id]);
+      if (choice?.artColors?.length) colors = choice.artColors;
     }
     if (option.kind === 'swatches' && option.role === 'wrapper') {
       wrapper = option.choices.find((choice) => choice.value === selections[option.id])?.hex;

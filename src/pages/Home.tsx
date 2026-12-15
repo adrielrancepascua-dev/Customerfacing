@@ -337,25 +337,6 @@ function Branches() {
   );
 }
 
-function Quote() {
-  return (
-    <section className="relative overflow-hidden bg-maroon px-6 py-24 text-center text-cream sm:py-32">
-      <span
-        className="foil pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[360px] italic leading-none opacity-25 sm:text-[520px]"
-        aria-hidden="true"
-      >
-        &amp;
-      </span>
-      <p className="relative mx-auto max-w-2xl font-display text-[34px] italic leading-[1.2] sm:text-[52px]">
-        “Say it with petals.
-        <br />
-        We’ll take care of the paper.”
-      </p>
-      <p className="eyebrow relative mt-8 text-gold">Papers &amp; Petals</p>
-    </section>
-  );
-}
-
 function Faq() {
   const { availability } = useShop();
   const { settings } = availability;
@@ -429,7 +410,6 @@ export default function Home() {
       <Collection />
       <HowItWorks />
       <Branches />
-      <Quote />
       <Faq />
     </>
   );

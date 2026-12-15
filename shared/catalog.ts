@@ -32,6 +32,10 @@ export interface PriceChoice {
   /** Added on top of the bouquet price. */
   surcharge?: number;
   note?: string;
+  /** Arrangement choices: real photo of this arrangement (e.g. /products/mixed-1.jpg). */
+  photo?: string;
+  /** Arrangement choices: flower colours the live preview paints, one per head. */
+  artColors?: string[];
 }
 
 export type OptionDef =
@@ -41,8 +45,12 @@ export type OptionDef =
       label: string;
       help?: string;
       choices: PriceChoice[];
-      /** Which option the art reads stem count from (stem bouquets). */
-      role?: 'stems' | 'size' | 'theme';
+      /**
+       * stems: the art reads the stem count from it.
+       * arrangement: fixed florist arrangements shown as picture cards; the art
+       * paints the chosen choice's artColors.
+       */
+      role?: 'stems' | 'size' | 'theme' | 'arrangement';
     }
   | {
       kind: 'swatches';
@@ -83,7 +91,6 @@ export interface Product {
   tone: 'blush' | 'sand' | 'stone' | 'cream' | 'rose' | 'sage';
   badge?: string;
   options: OptionDef[];
-  care?: string[];
 }
 
 export interface Addon {
@@ -221,7 +228,6 @@ export const PRODUCTS: Product[] = [
     tone: 'blush',
     badge: 'Bestseller',
     options: stemBouquet([850, 1550, 2250, 2950], [C.red, C.pink, C.white, C.yellow, C.peach]),
-    care: ['Trim stems at an angle every two days.', 'Keep away from direct sunlight.'],
   },
   {
     slug: 'china-rose',
@@ -232,7 +238,6 @@ export const PRODUCTS: Product[] = [
     art: 'rose',
     tone: 'rose',
     options: stemBouquet([1100, 1950, 2850, 3700], [C.red, C.pink, C.white, C.peach, C.fuchsia]),
-    care: ['Change the water daily.', 'Remove leaves below the waterline.'],
   },
   {
     slug: 'ecuadorian-rose',
@@ -244,7 +249,6 @@ export const PRODUCTS: Product[] = [
     tone: 'stone',
     badge: 'Premium',
     options: stemBouquet([1950, 3600, 5200, 6800], [C.red, C.pink, C.white, C.peach]),
-    care: ['Trim stems at an angle every two days.', 'Keep in a cool room overnight.'],
   },
   {
     slug: 'tulip',
@@ -255,7 +259,6 @@ export const PRODUCTS: Product[] = [
     art: 'tulip',
     tone: 'sand',
     options: stemBouquet([1350, 2500, 3600, 4700], [C.pink, C.white, C.yellow, C.orange, C.violet]),
-    care: ['Use cold water — tulips love it.', 'Expect them to bend toward the light.'],
   },
   {
     slug: 'sunflower',
@@ -266,7 +269,6 @@ export const PRODUCTS: Product[] = [
     art: 'sunflower',
     tone: 'cream',
     options: stemBouquet([950, 1750, 2550, 3300], [C.yellow]),
-    care: ['Give them deep water.', 'Trim stems every other day.'],
   },
   {
     slug: 'carnation',
@@ -277,18 +279,64 @@ export const PRODUCTS: Product[] = [
     art: 'carnation',
     tone: 'blush',
     options: stemBouquet([650, 1150, 1650, 2150], [C.red, C.pink, C.white, C.yellow, C.peach, C.fuchsia]),
-    care: ['Change the water every two days.'],
   },
   {
     slug: 'mixed-flower',
     name: 'Mixed Flower Bouquet',
-    tagline: "The florist's choice",
+    tagline: "Four florist's-choice arrangements",
     description:
-      'Roses, carnations and tulips gathered into one abundant, garden-style arrangement.',
+      'Four arrangements, each designed by our florists. Pick the one you love, then choose its wrapper.',
     art: 'mixed',
     tone: 'sage',
-    options: stemBouquet([1150, 2100, 3000, 3900], [C.red, C.pink, C.white, C.yellow, C.violet, C.peach]),
-    care: ['Trim stems and refresh water every two days.'],
+    // PLACEHOLDER arrangements: names, prices, flowers and photos come from the client.
+    options: [
+      {
+        kind: 'pills',
+        id: 'arrangement',
+        label: 'Arrangement',
+        role: 'arrangement',
+        choices: [
+          {
+            value: 'arrangement-1',
+            label: 'Arrangement 1',
+            price: 1150,
+            artColors: [C.pink.hex, C.white.hex, C.pink.hex, C.peach.hex, C.white.hex, C.pink.hex, C.peach.hex, C.white.hex, C.pink.hex],
+          },
+          {
+            value: 'arrangement-2',
+            label: 'Arrangement 2',
+            price: 1550,
+            artColors: [C.red.hex, C.white.hex, C.red.hex, C.pink.hex, C.red.hex, C.white.hex, C.red.hex, C.pink.hex, C.red.hex, C.white.hex, C.red.hex],
+          },
+          {
+            value: 'arrangement-3',
+            label: 'Arrangement 3',
+            price: 1950,
+            artColors: [C.yellow.hex, C.white.hex, C.orange.hex, C.yellow.hex, C.peach.hex, C.white.hex, C.yellow.hex, C.orange.hex, C.white.hex, C.yellow.hex, C.peach.hex, C.white.hex],
+          },
+          {
+            value: 'arrangement-4',
+            label: 'Arrangement 4',
+            price: 2450,
+            artColors: [C.violet.hex, C.white.hex, C.pink.hex, C.violet.hex, C.fuchsia.hex, C.white.hex, C.violet.hex, C.pink.hex, C.white.hex, C.violet.hex, C.fuchsia.hex, C.pink.hex, C.white.hex, C.violet.hex],
+          },
+        ],
+      },
+      {
+        kind: 'swatches',
+        id: 'wrapper',
+        label: 'Wrapper colour',
+        role: 'wrapper',
+        choices: WRAPPER_COLORS,
+      },
+      {
+        kind: 'addons',
+        id: 'addons',
+        label: 'Little extras',
+        help: 'Optional — added to this bouquet.',
+        addonIds: ALL_ADDONS,
+      },
+    ],
   },
   {
     slug: 'thumbelina',
@@ -344,9 +392,11 @@ export const PRODUCTS: Product[] = [
         addonIds: ALL_ADDONS,
       },
     ],
-    care: ['Mist lightly and keep in a cool spot.'],
   },
 ];
+
+/** PLACEHOLDER terms & conditions — the client is sending the final text. */
+export const TERMS: string[] = ['Our terms & conditions will appear here.'];
 
 /** Colours used to paint each Thumbelina theme. */
 export const THUMBELINA_THEMES: Record<string, string[]> = {

@@ -53,7 +53,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   paymentWindowHours: 24,
   confirmTargetHours: 12,
   deliveryWindow: '7:00 AM – 3:00 PM',
-  pickupNote: 'Pick up any time during store hours on your chosen date.',
+  pickupNote: 'Pick up any time from 7 AM to 5 PM on your chosen date.',
   paymentMethods: {
     '*': [
       {

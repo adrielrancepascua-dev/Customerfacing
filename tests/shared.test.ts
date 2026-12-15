@@ -113,8 +113,16 @@ test('checkout validation', () => {
   const late = validateCheckout(base, DEFAULT_SETTINGS, {}, new Date('2027-02-12T08:00:00+08:00'));
   assert.ok(late.form);
 
-  const pickup = validateCheckout({ ...base, fulfillment: 'pickup', lat: null, lng: null, recipientName: '', recipientMobile: '', address: '' }, DEFAULT_SETTINGS, {}, now);
+  const pickupBase = { ...base, fulfillment: 'pickup' as const, lat: null, lng: null, recipientName: '', recipientMobile: '', address: '' };
+  const pickup = validateCheckout({ ...pickupBase, preferredTime: '9:00 AM' }, DEFAULT_SETTINGS, {}, now);
   assert.deepEqual(pickup, {});
+  assert.ok(validateCheckout(pickupBase, DEFAULT_SETTINGS, {}, now).preferredTime);
+  assert.ok(validateCheckout({ ...pickupBase, preferredTime: '6:00 PM' }, DEFAULT_SETTINGS, {}, now).preferredTime);
+
+  const mixed = findProduct('mixed-flower')!;
+  const mixedPriced = priceConfiguration(mixed, { ...defaultSelections(mixed), arrangement: 'arrangement-3' });
+  assert.ok(mixedPriced.ok);
+  assert.equal(mixedPriced.unitPrice, 1950);
 
   assert.ok(!isValidMobile('12345'));
 });

@@ -174,6 +174,12 @@ export function normalizeCheckout(raw: Partial<CheckoutInput>): CheckoutInput {
  * Validation shared by the checkout form and the API. The API runs it again
  * with fresh availability, so a full day or a passed cutoff is always caught.
  */
+/** Pickup slots offered in the checkout dropdown (store hours, hourly). */
+export const PICKUP_TIMES: string[] = [
+  '7:00 AM', '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+  '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM',
+];
+
 export function validateCheckout(
   input: CheckoutInput,
   settings: ShopSettings,
@@ -196,6 +202,10 @@ export function validateCheckout(
   if (!EMAIL_RE.test(input.email)) errors.email = 'Please enter a valid email address.';
   if (!errors.email && input.email !== input.emailConfirm) errors.emailConfirm = 'Emails do not match.';
   if (!isValidMobile(input.mobile)) errors.mobile = 'Enter a mobile number like 0917 123 4567.';
+
+  if (input.fulfillment === 'pickup' && !PICKUP_TIMES.includes(input.preferredTime)) {
+    errors.preferredTime = 'Choose a pickup time.';
+  }
 
   if (input.fulfillment === 'delivery') {
     if (input.recipientName.length < 2) errors.recipientName = "Who should we deliver to?";
