@@ -173,10 +173,10 @@ function Statement() {
           <p className="eyebrow text-center text-gold">A note from our florists</p>
           <p className="mt-6 font-display text-[26px] italic leading-none text-maroon">Dear you,</p>
           <p className="mt-4 font-display text-[22px] leading-[1.45] text-ink sm:text-[26px]">
-            Rough draft plano 'to, Ate — <em className="text-maroon">tell me what you think!</em>
+            rough draft palant to ate tell me what you thinkk
           </p>
           <p className="mt-8 text-right font-display text-[20px] italic leading-tight text-maroon">
-            Much love,
+            much love,
             <br />
             <span className="text-[26px]">Rance</span>
           </p>
