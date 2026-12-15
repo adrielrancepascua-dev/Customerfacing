@@ -173,12 +173,12 @@ function Statement() {
           <p className="eyebrow text-center text-gold">A note from our florists</p>
           <p className="mt-6 font-display text-[26px] italic leading-none text-maroon">Dear you,</p>
           <p className="mt-4 font-display text-[22px] leading-[1.45] text-ink sm:text-[26px]">
-            Every bouquet is <em className="text-maroon">hand-tied</em> by our florists on the morning it leaves us — wrapped in paper, finished with ribbon, and made to be remembered.
+            Rough draft plano 'to, Ate — <em className="text-maroon">tell me what you think!</em>
           </p>
           <p className="mt-8 text-right font-display text-[20px] italic leading-tight text-maroon">
-            With love,
+            Much love,
             <br />
-            <span className="text-[26px]">Papers &amp; Petals</span>
+            <span className="text-[26px]">Rance</span>
           </p>
         </article>
       </div>
