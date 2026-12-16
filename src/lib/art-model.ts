@@ -1,4 +1,5 @@
-import { THUMBELINA_THEMES, type Product } from '../../shared/catalog';
+import { findFlowerAddon, parseFlowerAddonKey, THUMBELINA_THEMES, type Product } from '../../shared/catalog';
+import type { ExtraBloom } from '../components/BouquetArt';
 import type { QuantityMap, Selections } from '../../shared/pricing';
 
 const UNCHOSEN = '#E9DFD4';
@@ -31,6 +32,25 @@ function interleave(groups: string[][]): string[] {
 export interface ArtModel {
   colors: string[];
   wrapper?: string;
+  extras?: ExtraBloom[];
+}
+
+/** Added stems ("Add more flowers") as blooms for the preview. */
+function extrasFor(product: Product, selections: Selections): ExtraBloom[] {
+  const out: ExtraBloom[] = [];
+  for (const option of product.options) {
+    if (option.kind !== 'flowers') continue;
+    const map = (selections[option.id] ?? {}) as QuantityMap;
+    for (const [key, qty] of Object.entries(map)) {
+      const { flowerId, color } = parseFlowerAddonKey(key);
+      const flower = findFlowerAddon(flowerId);
+      if (!flower || !(qty > 0)) continue;
+      const choice = flower.colors.find((entry) => entry.value === color);
+      const hex = choice?.hex ?? flower.naturalHex ?? '#E9DFD4';
+      for (let i = 0; i < Math.min(qty, 6); i += 1) out.push({ kind: flower.bloom, color: hex, color2: choice?.hex2 });
+    }
+  }
+  return out;
 }
 
 /** Real photo for the current choices: the chosen arrangement's photo, else the product's. */
@@ -87,5 +107,5 @@ export function artFor(product: Product, selections: Selections): ArtModel {
     colors = chosen;
   }
 
-  return { colors, wrapper };
+  return { colors, wrapper, extras: extrasFor(product, selections) };
 }

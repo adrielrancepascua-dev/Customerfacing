@@ -1,5 +1,5 @@
 import { useId, type ReactElement } from 'react';
-import type { FlowerArt } from '../../shared/catalog';
+import type { BloomKind, FlowerArt } from '../../shared/catalog';
 
 /**
  * Hand-drawn style bouquet illustration that reacts to the customer's choices
@@ -14,6 +14,15 @@ export interface BouquetArtProps {
   wrapper?: string;
   className?: string;
   title?: string;
+  /** Extra stems added on top of the bouquet (drawn in their own shape and colour). */
+  extras?: ExtraBloom[];
+}
+
+export interface ExtraBloom {
+  kind: BloomKind;
+  color: string;
+  /** Second tone (two-tone carnations). */
+  color2?: string;
 }
 
 /* ── colour helpers ─────────────────────────────────────────────────────── */
@@ -153,6 +162,64 @@ function Carnation({ r, c }: { r: number; c: string }) {
   );
 }
 
+function Gerbera({ r, c }: { r: number; c: string }) {
+  const count = 20;
+  const petals = Array.from({ length: count }, (_, i) => (
+    <ellipse key={i} cx={0} cy={-r * 0.6} rx={r * 0.12} ry={r * 0.38} transform={`rotate(${(360 / count) * i})`} fill={i % 2 ? c : shade(c, -0.08)} />
+  ));
+  return (
+    <g>
+      {petals}
+      <circle r={r * 0.3} fill={shade(c, -0.55)} />
+      <circle r={r * 0.3} fill="none" stroke={shade(c, 0.4)} strokeWidth={r * 0.06} strokeDasharray={`${r * 0.05} ${r * 0.06}`} />
+      <circle r={r * 0.14} fill="#3b2a1c" />
+    </g>
+  );
+}
+
+function Lily({ r, c }: { r: number; c: string }) {
+  const petal = `M0,0 C${r * 0.32},${-r * 0.3} ${r * 0.22},${-r * 0.86} 0,${-r * 1.08} C${-r * 0.22},${-r * 0.86} ${-r * 0.32},${-r * 0.3} 0,0Z`;
+  return (
+    <g>
+      {[30, 90, 150, 210, 270, 330].map((angle) => (
+        <g key={angle} transform={`rotate(${angle})`}>
+          <path d={petal} fill="#fbf3f4" stroke={shade(c, -0.15)} strokeWidth={r * 0.03} />
+          <path d={`M0,${-r * 0.08} L0,${-r * 0.78}`} stroke={c} strokeWidth={r * 0.22} strokeLinecap="round" opacity={0.85} />
+          {[0.32, 0.48, 0.62].map((t, i) => (
+            <circle key={t} cx={i % 2 ? r * 0.09 : -r * 0.09} cy={-r * t} r={r * 0.035} fill={shade(c, -0.45)} />
+          ))}
+        </g>
+      ))}
+      {[0, 60, 120, 180, 240, 300].map((angle) => {
+        const [x, y] = polar(r * 0.32, angle + 15);
+        return <circle key={angle} cx={x} cy={y} r={r * 0.06} fill="#9a4a24" />;
+      })}
+      <circle r={r * 0.1} fill="#d9e0a6" />
+    </g>
+  );
+}
+
+function Peony({ r, c }: { r: number; c: string }) {
+  return (
+    <g>
+      <path d={scallop(r * 0.96, 9, 0.22)} fill={shade(c, -0.06)} stroke={shade(c, -0.2)} strokeWidth={r * 0.03} />
+      <path d={scallop(r * 0.76, 8, 0.26)} fill={c} stroke={shade(c, -0.18)} strokeWidth={r * 0.03} transform="rotate(20)" />
+      <path d={scallop(r * 0.54, 7, 0.3)} fill={shade(c, 0.12)} stroke={shade(c, -0.16)} strokeWidth={r * 0.03} transform="rotate(-14)" />
+      <path d={scallop(r * 0.32, 6, 0.34)} fill={shade(c, 0.22)} stroke={shade(c, -0.14)} strokeWidth={r * 0.03} transform="rotate(30)" />
+    </g>
+  );
+}
+
+function TwoToneCarnation({ r, c, c2 }: { r: number; c: string; c2: string }) {
+  return (
+    <g>
+      <path d={scallop(r * 0.9, 16, 0.18)} fill={c2} stroke={c} strokeWidth={r * 0.09} />
+      <path d={scallop(r * 0.66, 13, 0.2)} fill={shade(c2, -0.04)} stroke={c} strokeWidth={r * 0.08} transform="rotate(12)" />
+      <path d={scallop(r * 0.4, 9, 0.24)} fill={shade(c2, -0.08)} stroke={c} strokeWidth={r * 0.07} transform="rotate(-8)" />
+    </g>
+  );
+}
+
 function MiniBloom({ r, c }: { r: number; c: string }) {
   return (
     <g>
@@ -165,12 +232,25 @@ function MiniBloom({ r, c }: { r: number; c: string }) {
   );
 }
 
-const BLOOMS: Record<Exclude<FlowerArt, 'mixed' | 'thumbelina'>, (props: { r: number; c: string }) => ReactElement> = {
+const BLOOMS: Record<BloomKind, (props: { r: number; c: string }) => ReactElement> = {
   rose: Rose,
   tulip: Tulip,
   sunflower: Sunflower,
   carnation: Carnation,
+  gerbera: Gerbera,
+  lily: Lily,
+  peony: Peony,
 };
+
+/** One bloom on its own, for option cards. */
+export function BloomIcon({ kind, color, color2, className }: { kind: BloomKind; color: string; color2?: string; className?: string }) {
+  const Bloom = BLOOMS[kind];
+  return (
+    <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">
+      {color2 && kind === 'carnation' ? <TwoToneCarnation r={44} c={color} c2={color2} /> : <Bloom r={44} c={color} />}
+    </svg>
+  );
+}
 const MIXED_ORDER: Array<keyof typeof BLOOMS> = ['rose', 'carnation', 'tulip', 'rose', 'carnation'];
 
 /* ── layout ───────────────────────────────────────────────────────────── */
@@ -182,9 +262,18 @@ interface Head {
   c: string;
   kind: keyof typeof BLOOMS | 'mini';
   tilt: number;
+  c2?: string;
 }
 
-function layoutHeads(count: number, cx: number, cy: number, maxRadius: number, kindAt: (i: number) => Head['kind'], colors: string[]): Head[] {
+function layoutHeads(
+  count: number,
+  cx: number,
+  cy: number,
+  maxRadius: number,
+  kindAt: (i: number) => Head['kind'],
+  colors: string[],
+  color2At: (i: number) => string | undefined = () => undefined,
+): Head[] {
   const n = Math.max(1, count);
   const R = Math.min(maxRadius, 46 + 17 * Math.sqrt(n));
   const base = (R / Math.sqrt(n)) * 1.16 + 6;
@@ -201,6 +290,7 @@ function layoutHeads(count: number, cx: number, cy: number, maxRadius: number, k
       r: base * (0.88 + depth * 0.22),
       c: colors[i % Math.max(1, colors.length)] ?? '#e9dfd4',
       kind: kindAt(i),
+      c2: color2At(i),
       tilt: ((i * 47) % 40) - 20,
     });
   }
@@ -259,14 +349,14 @@ function renderHead(head: Head, index: number) {
   const Bloom = head.kind === 'mini' ? MiniBloom : BLOOMS[head.kind];
   return (
     <g key={index} transform={`translate(${ROUND(head.x)} ${ROUND(head.y)}) rotate(${head.tilt})`}>
-      <Bloom r={head.r} c={head.c} />
+      {head.c2 && head.kind === 'carnation' ? <TwoToneCarnation r={head.r} c={head.c} c2={head.c2} /> : <Bloom r={head.r} c={head.c} />}
     </g>
   );
 }
 
 /* ── main ─────────────────────────────────────────────────────────────── */
 
-export default function BouquetArt({ art, colors, wrapper = '#F1D3D0', className, title }: BouquetArtProps) {
+export default function BouquetArt({ art, colors, wrapper = '#F1D3D0', className, title, extras = [] }: BouquetArtProps) {
   const uid = useId().replace(/:/g, '');
   const ribbon = isDark(wrapper) ? '#F3E6D3' : '#8d1a21';
   const isThumbelina = art === 'thumbelina';
@@ -314,9 +404,23 @@ export default function BouquetArt({ art, colors, wrapper = '#F1D3D0', className
     );
   }
 
-  const count = Math.max(1, colors.length);
-  const kindAt = (i: number): Head['kind'] => (art === 'mixed' ? MIXED_ORDER[i % MIXED_ORDER.length] : (art as keyof typeof BLOOMS));
-  const heads = layoutHeads(count, 200, 178, 132, kindAt, colors);
+  // Base flowers, with any added stems spread evenly through them.
+  const baseKind = (i: number): BloomKind => (art === 'mixed' ? MIXED_ORDER[i % MIXED_ORDER.length] : (art as BloomKind));
+  const slots: Array<{ kind: BloomKind; color: string; color2?: string }> = colors.map((color, i) => ({ kind: baseKind(i), color }));
+  extras.forEach((extra, i) => {
+    const at = Math.round(((i + 0.5) / extras.length) * slots.length);
+    slots.splice(Math.min(slots.length, at + i), 0, { kind: extra.kind, color: extra.color, color2: extra.color2 });
+  });
+  const count = Math.max(1, slots.length);
+  const heads = layoutHeads(
+    count,
+    200,
+    178,
+    132,
+    (i) => slots[i]?.kind ?? baseKind(i),
+    slots.map((slot) => slot.color),
+    (i) => slots[i]?.color2,
+  );
   const spread = Math.min(132, 46 + 17 * Math.sqrt(count)) + 8;
   const wrapDark = shade(wrapper, -0.14);
   const wrapLight = shade(wrapper, 0.18);

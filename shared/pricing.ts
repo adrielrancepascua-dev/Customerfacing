@@ -1,4 +1,4 @@
-import { findAddon, findProduct, type OptionDef, type Product } from './catalog.js';
+import { findAddon, findFlowerAddon, findProduct, parseFlowerAddonKey, type OptionDef, type Product } from './catalog.js';
 
 export type QuantityMap = Record<string, number>;
 export type SelectionValue = string | QuantityMap;
@@ -47,7 +47,7 @@ export function defaultSelections(product: Product): Selections {
       selections[option.id] = preferred.value;
     } else if (option.kind === 'swatches') {
       selections[option.id] = option.choices[0].value;
-    } else if (option.kind === 'addons') {
+    } else if (option.kind === 'addons' || option.kind === 'flowers') {
       selections[option.id] = {};
     }
   }
@@ -129,6 +129,47 @@ export function priceConfiguration(product: Product, selections: Selections): Pr
         .map((choice) => `${map[choice.value]} ${choice.label}`)
         .join(', ');
       details.push({ label: option.label, value: summary });
+    }
+
+    if (option.kind === 'flowers') {
+      const map = asQuantityMap(value);
+      const byFlower = new Map<string, { colors: Set<string>; stems: number }>();
+      let problem = '';
+      for (const [key, qty] of Object.entries(map)) {
+        const { flowerId, color } = parseFlowerAddonKey(key);
+        const flower = option.flowerIds.includes(flowerId) ? findFlowerAddon(flowerId) : undefined;
+        const colorOk = flower && (flower.colors.length === 0 ? color === '' : flower.colors.some((entry) => entry.value === color));
+        if (!flower || !colorOk) {
+          problem = 'One of the added flowers is no longer available.';
+          break;
+        }
+        const entry = byFlower.get(flowerId) ?? { colors: new Set<string>(), stems: 0 };
+        entry.colors.add(color);
+        entry.stems += qty;
+        byFlower.set(flowerId, entry);
+      }
+      if (!problem) {
+        for (const [flowerId, entry] of byFlower) {
+          const flower = findFlowerAddon(flowerId)!;
+          if (entry.colors.size > 1) problem = `${flower.name}: one colour only, please.`;
+          else if (entry.stems > flower.maxStems) problem = `${flower.name}: up to ${flower.maxStems} stems.`;
+          if (problem) break;
+        }
+      }
+      if (problem) {
+        errors.push({ optionId: option.id, message: problem });
+        continue;
+      }
+      const parts: string[] = [];
+      for (const flowerId of option.flowerIds) {
+        const entry = byFlower.get(flowerId);
+        if (!entry) continue;
+        const flower = findFlowerAddon(flowerId)!;
+        const color = flower.colors.find((choice) => entry.colors.has(choice.value));
+        unitPrice += flower.pricePerStem * entry.stems;
+        parts.push(`${entry.stems} ${color ? `${color.label} ` : ''}${flower.name}`);
+      }
+      if (parts.length > 0) details.push({ label: 'Added flowers', value: parts.join(', ') });
     }
 
     if (option.kind === 'addons') {

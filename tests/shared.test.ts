@@ -129,3 +129,23 @@ test('checkout validation', () => {
 
   assert.ok(!isValidMobile('12345'));
 });
+
+test('add-on flowers: one colour, stem limits, priced per stem', () => {
+  const rose = findProduct('local-rose')!;
+  const base = defaultSelections(rose);
+  const plain = priceConfiguration(rose, base).unitPrice;
+
+  const ok = priceConfiguration(rose, { ...base, extraFlowers: { 'gerbera:pink': 3, 'stargazer:': 1, 'peony:white': 1 } });
+  assert.ok(ok.ok);
+  assert.equal(ok.unitPrice, plain + 3 * 100 + 400 + 1200);
+  assert.match(ok.details.find((d) => d.label === 'Added flowers')?.value ?? '', /1 Stargazer, 3 Pink Gerbera, 1 White Peony/);
+
+  assert.ok(!priceConfiguration(rose, { ...base, extraFlowers: { 'gerbera:pink': 1, 'gerbera:red': 1 } }).ok);
+  assert.ok(!priceConfiguration(rose, { ...base, extraFlowers: { 'tulip:red': 7 } }).ok);
+  assert.ok(priceConfiguration(rose, { ...base, extraFlowers: { 'tulip:red': 6 } }).ok);
+  assert.ok(!priceConfiguration(rose, { ...base, extraFlowers: { 'peony:red': 1 } }).ok);
+
+  for (const slug of ['mixed-flower', 'thumbelina']) {
+    assert.ok(!findProduct(slug)!.options.some((option) => option.kind === 'flowers'));
+  }
+});

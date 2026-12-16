@@ -2,7 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check, ChevronDown, X } from 'lucide-react';
-import { findAddon, findProduct, PRODUCTS, TERMS, type OptionDef, type Product } from '../../shared/catalog';
+import {
+  findAddon,
+  findFlowerAddon,
+  findProduct,
+  flowerAddonKey,
+  parseFlowerAddonKey,
+  PRODUCTS,
+  TERMS,
+  type OptionDef,
+  type Product,
+} from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import {
   defaultSelections,
@@ -14,7 +24,7 @@ import {
   type Selections,
 } from '../../shared/pricing';
 import AddonArt from '../components/AddonArt';
-import BouquetArt from '../components/BouquetArt';
+import BouquetArt, { BloomIcon, type ExtraBloom } from '../components/BouquetArt';
 import { Sparkle } from '../components/Brand';
 import ProductCard, { TONE_CLASS } from '../components/ProductCard';
 import Stepper from '../components/Stepper';
@@ -270,6 +280,110 @@ function QuantitiesOptionView({
   );
 }
 
+/** "Add more flowers": extra stems, one colour per flower type, each with its own stem limit. */
+function FlowersOption({
+  option,
+  value,
+  error,
+  onChange,
+}: {
+  option: Extract<OptionDef, { kind: 'flowers' }>;
+  value: QuantityMap;
+  error?: string;
+  onChange: (value: QuantityMap) => void;
+}) {
+  // Current stems and colour per flower type, read from the stored "flower:colour" keys.
+  const current = (flowerId: string) => {
+    for (const [key, qty] of Object.entries(value)) {
+      const parsed = parseFlowerAddonKey(key);
+      if (parsed.flowerId === flowerId && qty > 0) return { color: parsed.color, qty };
+    }
+    return undefined;
+  };
+  const [picked, setPicked] = useState<Record<string, string>>({});
+
+  function write(flowerId: string, color: string, qty: number) {
+    const next: QuantityMap = {};
+    for (const [key, stems] of Object.entries(value)) {
+      if (parseFlowerAddonKey(key).flowerId !== flowerId) next[key] = stems;
+    }
+    if (qty > 0) next[flowerAddonKey(flowerId, color)] = qty;
+    onChange(next);
+  }
+
+  const added = option.flowerIds.reduce((sum, id) => sum + (current(id)?.qty ?? 0), 0);
+
+  return (
+    <div>
+      <OptionHeading label={option.label} value={added > 0 ? `${added} added` : 'Optional'} help={option.help} />
+      <div className="space-y-3">
+        {option.flowerIds.map((flowerId) => {
+          const flower = findFlowerAddon(flowerId);
+          if (!flower) return null;
+          const now = current(flowerId);
+          const color = now?.color ?? picked[flowerId] ?? flower.colors[0]?.value ?? '';
+          const choice = flower.colors.find((entry) => entry.value === color);
+          const qty = now?.qty ?? 0;
+          return (
+            <div key={flowerId} className={`border bg-white p-3.5 transition ${qty > 0 ? 'border-maroon' : 'border-line'}`}>
+              <div className="flex items-center gap-3">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper">
+                  {flower.photo ? (
+                    <img src={flower.photo} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  ) : (
+                    <BloomIcon kind={flower.bloom} color={choice?.hex ?? flower.naturalHex ?? '#E9DFD4'} color2={choice?.hex2} className="h-12 w-12" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-[20px] leading-tight text-ink">{flower.name}</p>
+                  <p className="text-[12px] text-muted">
+                    +{formatPeso(flower.pricePerStem)} / stem · up to {flower.maxStems}
+                  </p>
+                </div>
+                <Stepper size="sm" label={flower.name} value={qty} max={flower.maxStems} onChange={(next) => write(flowerId, color, next)} />
+              </div>
+              {flower.colors.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={`${flower.name} colour`}>
+                  {flower.colors.map((entry) => {
+                    const active = entry.value === color;
+                    return (
+                      <button
+                        key={entry.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setPicked((prev) => ({ ...prev, [flowerId]: entry.value }));
+                          if (qty > 0) write(flowerId, entry.value, qty);
+                        }}
+                        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
+                          active ? 'border-maroon bg-maroon/5 font-bold text-maroon' : 'border-line text-ink/80 hover:border-maroon/40'
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10"
+                          style={{ background: entry.hex2 ? `linear-gradient(135deg, ${entry.hex} 50%, ${entry.hex2} 50%)` : entry.hex }}
+                        />
+                        {entry.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {error ? (
+        <p className="field-error" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.8} />
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function AddonsOption({
   option,
   value,
@@ -336,6 +450,7 @@ function FloatingPreview({
   product,
   colors,
   wrapper,
+  extras,
   visible,
   details,
   price,
@@ -343,13 +458,14 @@ function FloatingPreview({
   product: Product;
   colors: string[];
   wrapper?: string;
+  extras?: ExtraBloom[];
   visible: boolean;
   details: LineDetail[];
   price: number;
 }) {
   const [open, setOpen] = useState(false);
   const [bump, setBump] = useState(false);
-  const signature = `${colors.join(',')}|${wrapper ?? ''}`;
+  const signature = `${colors.join(',')}|${wrapper ?? ''}|${(extras ?? []).map((extra) => extra.kind + extra.color).join(',')}`;
   const first = useRef(true);
 
   useEffect(() => {
@@ -374,7 +490,7 @@ function FloatingPreview({
     };
   }, [open]);
 
-  const art = (className: string) => <BouquetArt art={product.art} colors={colors} wrapper={wrapper} className={className} />;
+  const art = (className: string) => <BouquetArt art={product.art} colors={colors} wrapper={wrapper} extras={extras} className={className} />;
 
   return (
     <>
@@ -539,6 +655,7 @@ function ProductView({ product }: { product: Product }) {
                   art={product.art}
                   colors={art.colors}
                   wrapper={art.wrapper}
+                  extras={art.extras}
                   title={`${product.name} preview`}
                   className="absolute inset-0 m-auto h-[94%] w-[94%] translate-y-[4%]"
                 />
@@ -614,6 +731,13 @@ function ProductView({ product }: { product: Product }) {
                   <SwatchesOption option={option} value={String(selections[option.id] ?? '')} onChange={(value) => setValue(option.id, value)} />
                 ) : option.kind === 'quantities' ? (
                   <QuantitiesOptionView option={option} selections={selections} error={errorFor(option.id)} onChange={(value) => setValue(option.id, value)} />
+                ) : option.kind === 'flowers' ? (
+                  <FlowersOption
+                    option={option}
+                    value={(selections[option.id] ?? {}) as QuantityMap}
+                    error={errorFor(option.id)}
+                    onChange={(value) => setValue(option.id, value)}
+                  />
                 ) : (
                   <AddonsOption
                     option={option}
@@ -660,6 +784,7 @@ function ProductView({ product }: { product: Product }) {
             product={product}
             colors={art.colors}
             wrapper={art.wrapper}
+            extras={art.extras}
             visible={previewOffscreen}
             details={priced.details}
             price={lineTotal}

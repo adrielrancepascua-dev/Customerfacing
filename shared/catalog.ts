@@ -24,6 +24,25 @@ export interface ColorChoice {
   hex: string;
   /** Optional close-up photo of the real material (e.g. /wrappers/kraft.jpg), shown in the swatch. */
   photo?: string;
+  /** Second tone for two-tone flowers (swatch shows both). */
+  hex2?: string;
+}
+
+/** Bloom shapes the live preview can draw. */
+export type BloomKind = 'rose' | 'tulip' | 'sunflower' | 'carnation' | 'gerbera' | 'lily' | 'peony';
+
+/** Extra stems a customer can add to a bouquet ("Bouquet add-ons" from the client). */
+export interface FlowerAddon {
+  id: string;
+  name: string;
+  pricePerStem: number;
+  maxStems: number;
+  bloom: BloomKind;
+  /** One colour per flower type. Empty = no colour choice (e.g. Stargazer). */
+  colors: ColorChoice[];
+  /** Colour the preview paints when there is no colour choice. */
+  naturalHex?: string;
+  photo?: string;
 }
 
 export interface PriceChoice {
@@ -72,6 +91,13 @@ export type OptionDef =
       choices: ColorChoice[];
     }
   | {
+      kind: 'flowers';
+      id: string;
+      label: string;
+      help?: string;
+      flowerIds: string[];
+    }
+  | {
       kind: 'addons';
       id: string;
       label: string;
@@ -117,6 +143,67 @@ export const FLOWER_COLORS: Record<string, ColorChoice> = {
   peach: { value: 'peach', label: 'Peach', hex: '#F6BE9F' },
   fuchsia: { value: 'fuchsia', label: 'Fuchsia', hex: '#D9417A' },
 };
+
+/** Bouquet add-on flowers and prices, from the client (Dec 16). Not for Mixed Flower or Thumbelina. */
+const ADD_COLOR = {
+  pink: { value: 'pink', label: 'Pink', hex: '#F2A2B8' },
+  fuchsia: { value: 'fuchsia', label: 'Fuchsia Pink', hex: '#D9417A' },
+  magenta: { value: 'magenta', label: 'Magenta', hex: '#B5245F' },
+  red: { value: 'red', label: 'Red', hex: '#B3122E' },
+  yellow: { value: 'yellow', label: 'Yellow', hex: '#F5C842' },
+  white: { value: 'white', label: 'White', hex: '#F6F1EA' },
+  green: { value: 'green', label: 'Green', hex: '#C3D47E' },
+  orange: { value: 'orange', label: 'Orange', hex: '#F08A3C' },
+  violet: { value: 'violet', label: 'Violet', hex: '#9C6CC6' },
+  twoToneRed: { value: 'two-tone-red', label: 'Two-tone Red', hex: '#B3122E', hex2: '#F6F1EA' },
+  twoToneViolet: { value: 'two-tone-violet', label: 'Two-tone Violet', hex: '#9C6CC6', hex2: '#F6F1EA' },
+} satisfies Record<string, ColorChoice>;
+
+export const FLOWER_ADDONS: FlowerAddon[] = [
+  { id: 'stargazer', name: 'Stargazer', pricePerStem: 400, maxStems: 3, bloom: 'lily', colors: [], naturalHex: '#E8789A' },
+  {
+    id: 'gerbera',
+    name: 'Gerbera',
+    pricePerStem: 100,
+    maxStems: 3,
+    bloom: 'gerbera',
+    colors: [ADD_COLOR.pink, ADD_COLOR.yellow, ADD_COLOR.orange, ADD_COLOR.red, ADD_COLOR.magenta, ADD_COLOR.white],
+  },
+  {
+    id: 'carnation',
+    name: 'Carnation',
+    pricePerStem: 100,
+    maxStems: 3,
+    bloom: 'carnation',
+    colors: [
+      ADD_COLOR.pink, ADD_COLOR.fuchsia, ADD_COLOR.red, ADD_COLOR.yellow, ADD_COLOR.white,
+      ADD_COLOR.green, ADD_COLOR.orange, ADD_COLOR.violet, ADD_COLOR.twoToneRed, ADD_COLOR.twoToneViolet,
+    ],
+  },
+  {
+    id: 'tulip',
+    name: 'Tulip',
+    pricePerStem: 280,
+    maxStems: 6,
+    bloom: 'tulip',
+    colors: [ADD_COLOR.pink, ADD_COLOR.white, ADD_COLOR.yellow, ADD_COLOR.orange, ADD_COLOR.red, ADD_COLOR.violet],
+  },
+  { id: 'peony', name: 'Peony', pricePerStem: 1200, maxStems: 3, bloom: 'peony', colors: [ADD_COLOR.pink, ADD_COLOR.white] },
+];
+
+export function findFlowerAddon(id: string): FlowerAddon | undefined {
+  return FLOWER_ADDONS.find((flower) => flower.id === id);
+}
+
+/** Add-on flower selections are stored as "flowerId:colour" → stems. */
+export function flowerAddonKey(flowerId: string, color: string): string {
+  return `${flowerId}:${color}`;
+}
+
+export function parseFlowerAddonKey(key: string): { flowerId: string; color: string } {
+  const at = key.indexOf(':');
+  return at < 0 ? { flowerId: key, color: '' } : { flowerId: key.slice(0, at), color: key.slice(at + 1) };
+}
 
 /** PLACEHOLDER wrapper list — open question #1. */
 export const WRAPPER_COLORS: ColorChoice[] = [
@@ -204,6 +291,13 @@ function stemBouquet(prices: [number, number, number, number], colors: ColorChoi
       help: 'Mix and match — your colours must add up to the number of stems.',
       mustEqualOption: 'stems',
       choices: colors,
+    },
+    {
+      kind: 'flowers',
+      id: 'extraFlowers',
+      label: 'Add more flowers',
+      help: 'Optional — one colour per flower.',
+      flowerIds: FLOWER_ADDONS.map((flower) => flower.id),
     },
     {
       kind: 'addons',
