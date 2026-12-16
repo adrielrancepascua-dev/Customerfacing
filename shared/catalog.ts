@@ -22,6 +22,8 @@ export interface ColorChoice {
   value: string;
   label: string;
   hex: string;
+  /** Optional close-up photo of the real material (e.g. /wrappers/kraft.jpg), shown in the swatch. */
+  photo?: string;
 }
 
 export interface PriceChoice {

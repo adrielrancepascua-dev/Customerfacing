@@ -178,12 +178,21 @@ function SwatchesOption({
               className="group flex w-[58px] flex-col items-center gap-1.5 px-1"
             >
               <span
-                className={`flex h-11 w-11 items-center justify-center rounded-full transition duration-300 ${
+                className={`relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full transition duration-300 ${
                   active ? 'ring-2 ring-maroon ring-offset-[3px] ring-offset-ivory' : 'ring-1 ring-line group-hover:ring-maroon/40'
                 }`}
                 style={{ background: choice.hex }}
               >
-                {active ? <Check className="h-4 w-4" style={{ color: ['noir', 'maroon', 'charcoal'].includes(choice.value) ? '#fbf6ee' : '#8d1a21' }} strokeWidth={2.4} /> : null}
+                {choice.photo ? <img src={choice.photo} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" /> : null}
+                {active ? (
+                  choice.photo ? (
+                    <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/85">
+                      <Check className="h-3.5 w-3.5 text-maroon" strokeWidth={2.6} />
+                    </span>
+                  ) : (
+                    <Check className="h-4 w-4" style={{ color: ['noir', 'maroon', 'charcoal'].includes(choice.value) ? '#fbf6ee' : '#8d1a21' }} strokeWidth={2.4} />
+                  )
+                ) : null}
               </span>
               <span className={`text-[10px] uppercase tracking-[0.12em] ${active ? 'font-bold text-maroon' : 'text-muted'}`}>{choice.label}</span>
             </button>
