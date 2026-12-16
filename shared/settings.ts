@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   eventName: "Valentine's Day 2027",
   eventTagline: 'Pre-order your bouquet — love, delivered in full bloom.',
   orderingOpen: true,
-  cutoffAt: '2027-02-11T23:59:00+08:00',
+  cutoffAt: '2027-02-10T23:59:00+08:00',
   fulfillmentDates: ['2027-02-12', '2027-02-13', '2027-02-14'],
   dailyCap: 80,
   capOverrides: {},
