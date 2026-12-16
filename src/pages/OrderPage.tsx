@@ -25,12 +25,13 @@ import {
   type OnlineOrderStatus,
   type PublicOrder,
 } from '../../shared/orders';
-import { Flourish, Monogram } from '../components/Brand';
+import { FacebookIcon, Flourish, Monogram } from '../components/Brand';
 import Countdown from '../components/Countdown';
 import { googleMapsLink } from '../components/MapPicker';
 import { api, ApiError, IS_DEMO } from '../lib/api';
 import { demoStaff } from '../lib/demo-backend';
 import { compressImage } from '../lib/image';
+import { useShop } from '../lib/shop';
 import { LineThumb } from './BagPage';
 import NotFound from './NotFound';
 
@@ -503,6 +504,25 @@ function DemoControls({ order, reload }: { order: PublicOrder; reload: () => voi
   );
 }
 
+/** After the customer has paid: where to send questions (the shop's main Facebook page). */
+function MessageUsCard({ reference }: { reference: string }) {
+  const { availability } = useShop();
+  const url = availability.settings.facebookUrl;
+  if (!url) return null;
+  return (
+    <div className="border border-line bg-white p-6 text-center sm:p-8">
+      <p className="eyebrow text-gold">Questions about your order?</p>
+      <p className="mx-auto mt-3 max-w-md text-[14px] leading-6 text-ink/85">
+        Message us on our Facebook page and include your reference <strong className="whitespace-nowrap font-bold">{reference}</strong> so we can find your order quickly.
+      </p>
+      <a href={url} target="_blank" rel="noreferrer" className="btn-primary mt-5 inline-flex items-center gap-2">
+        <FacebookIcon className="h-4 w-4" />
+        Message us on Facebook
+      </a>
+    </div>
+  );
+}
+
 export default function OrderPage() {
   const { token = '' } = useParams();
   const location = useLocation();
@@ -606,6 +626,7 @@ export default function OrderPage() {
               </div>
             </div>
           ) : null}
+          {order.status === 'payment_submitted' || order.status === 'paid' ? <MessageUsCard reference={order.reference} /> : null}
           <Details order={order} />
         </div>
 
