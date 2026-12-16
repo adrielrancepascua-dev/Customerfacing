@@ -44,6 +44,7 @@ const EMPTY: Draft = {
   lng: null,
   cardMessage: '',
   notes: '',
+  paymentPlan: 'downpayment',
 };
 
 function loadDraft(): Draft {
@@ -219,7 +220,7 @@ export default function CheckoutPage() {
   return (
     <>
     <PageHeader eyebrow={settings.eventName} title={<>Your <em>order</em></>}>
-      No payment today — we'll confirm your order and email you a private link to pay your downpayment.
+      No payment today — we'll confirm your order and email you a private link to pay.
     </PageHeader>
     <div className="mx-auto max-w-6xl px-5 pb-16 pt-2 sm:px-8 sm:pt-4">
 
@@ -468,13 +469,40 @@ export default function CheckoutPage() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.22em]">Due today</span>
                 <span className="font-display text-[30px] leading-none text-maroon">₱0</span>
               </div>
+              <div className="mt-6" role="radiogroup" aria-label="How would you like to pay?">
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-ink">How would you like to pay?</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'downpayment' as const, title: `${settings.downpaymentPercent}% downpayment`, note: 'Rest on the day' },
+                    { id: 'full' as const, title: 'Full payment', note: 'Nothing to pay on the day' },
+                  ].map((plan) => {
+                    const active = draft.paymentPlan === plan.id;
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => set('paymentPlan', plan.id)}
+                        className={`border px-3 py-3 text-left transition ${
+                          active ? 'border-maroon bg-maroon text-cream' : 'border-line bg-white text-ink hover:border-maroon/50'
+                        }`}
+                      >
+                        <span className="block text-[12px] font-bold uppercase tracking-[0.12em]">{plan.title}</span>
+                        <span className={`mt-1 block text-[11px] ${active ? 'text-cream/75' : 'text-muted'}`}>{plan.note}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <p className="mt-3 text-[12px] leading-5 text-muted">
-                After we confirm (within {settings.confirmTargetHours} hrs), a {settings.downpaymentPercent}% downpayment secures your order. You'll have {settings.paymentWindowHours} hrs to pay.
+                After we confirm (within {settings.confirmTargetHours} hrs), you'll have {settings.paymentWindowHours} hrs to pay{' '}
+                {draft.paymentPlan === 'full' ? 'the full amount' : `the ${settings.downpaymentPercent}% downpayment`}.
               </p>
 
               <label className="mt-6 flex cursor-pointer items-start gap-3 text-[13px] leading-5 text-ink/85" data-field="agree">
                 <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--pp-maroon)]" />
-                <span>I understand my bouquet is only reserved once my downpayment is verified.</span>
+                <span>I understand my bouquet is only reserved once my payment is verified.</span>
               </label>
 
               {formError ? (

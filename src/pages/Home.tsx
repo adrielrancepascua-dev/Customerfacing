@@ -226,7 +226,7 @@ function HowItWorks() {
     },
     {
       title: 'Secure it',
-      body: `Pay a ${settings.downpaymentPercent}% downpayment by QR within ${settings.paymentWindowHours} hours and upload your screenshot on that page.`,
+      body: `Pay a ${settings.downpaymentPercent}% downpayment or the full amount by QR within ${settings.paymentWindowHours} hours and upload your screenshot on that page.`,
     },
     {
       title: 'Flowers, delivered',
@@ -343,7 +343,7 @@ function Faq() {
   const items = [
     {
       q: 'Do I pay when I place my order?',
-      a: `No. You place your order first. Your branch confirms it (within ${settings.confirmTargetHours} hours) and emails you a private link with the total, delivery fee and a QR code for your ${settings.downpaymentPercent}% downpayment.`,
+      a: `No. You place your order first. Your branch confirms it (within ${settings.confirmTargetHours} hours) and emails you a private link with the total, delivery fee and a QR code to pay a ${settings.downpaymentPercent}% downpayment or the full amount — your choice.`,
     },
     {
       q: 'How long do I have to pay the downpayment?',

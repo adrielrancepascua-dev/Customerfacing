@@ -1,5 +1,6 @@
 import { findBranch } from '../shared/branches.js';
 import {
+  downpaymentPercentFor,
   makeReference,
   makeToken,
   normalizeCheckout,
@@ -102,7 +103,7 @@ export default route(['POST'], async (req, res) => {
       subtotal: priced.subtotal,
       delivery_fee: 0,
       total: priced.subtotal,
-      downpayment_percent: availability.settings.downpaymentPercent,
+      downpayment_percent: downpaymentPercentFor(input.paymentPlan, availability.settings.downpaymentPercent),
       downpayment_amount: 0,
       client_ip_hash: ipHash,
       last_actor: 'customer',

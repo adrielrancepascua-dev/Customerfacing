@@ -149,3 +149,14 @@ test('add-on flowers: one colour, stem limits, priced per stem', () => {
     assert.ok(!findProduct(slug)!.options.some((option) => option.kind === 'flowers'));
   }
 });
+
+test('payment plan: downpayment by default, full = 100%', async () => {
+  const { downpaymentPercentFor, normalizeCheckout, paymentLabel } = await import('../shared/orders.js');
+  assert.equal(normalizeCheckout({}).paymentPlan, 'downpayment');
+  assert.equal(normalizeCheckout({ paymentPlan: 'full' }).paymentPlan, 'full');
+  assert.equal(normalizeCheckout({ paymentPlan: 'anything' }).paymentPlan, 'downpayment');
+  assert.equal(downpaymentPercentFor('full', 50), 100);
+  assert.equal(downpaymentPercentFor('downpayment', 50), 50);
+  assert.equal(paymentLabel({ downpayment_percent: 100 }), 'Full payment');
+  assert.equal(paymentLabel({ downpayment_percent: 50 }), 'Downpayment · 50%');
+});

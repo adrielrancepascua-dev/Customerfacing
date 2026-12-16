@@ -105,7 +105,7 @@ export default function BagPage() {
             </div>
             <div className="my-5 h-px bg-line" />
             <p className="text-[13px] leading-6 text-muted">
-              <strong className="text-ink">Nothing to pay today.</strong> We confirm your order first, then you secure it with a {availability.settings.downpaymentPercent}% downpayment.
+              <strong className="text-ink">Nothing to pay today.</strong> We confirm your order first, then you secure it with a {availability.settings.downpaymentPercent}% downpayment or full payment.
             </p>
             <button
               type="button"

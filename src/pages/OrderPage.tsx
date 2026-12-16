@@ -19,7 +19,9 @@ import {
   formatDateLong,
   formatDateTime,
   formatPeso,
+  isFullPayment,
   isWellFormedToken,
+  paymentLabel,
   type OnlineOrderStatus,
   type PublicOrder,
 } from '../../shared/orders';
@@ -109,7 +111,11 @@ function heroCopy(order: PublicOrder): { eyebrow: string; title: ReactNode; body
             Your order is <em>confirmed</em>
           </>
         ),
-        body: <>Secure your bouquet with a downpayment of {formatPeso(order.downpayment_amount)} before the deadline below.</>,
+        body: (
+          <>
+            Secure your bouquet by paying {isFullPayment(order) ? 'the full amount of' : 'a downpayment of'} {formatPeso(order.downpayment_amount)} before the deadline below.
+          </>
+        ),
         icon: <Check className="h-6 w-6" strokeWidth={1.4} />,
       };
     case 'payment_submitted':
@@ -144,7 +150,7 @@ function heroCopy(order: PublicOrder): { eyebrow: string; title: ReactNode; body
             ),
             body: (
               <>
-                Your downpayment is verified and your bouquet is reserved for {formatDateLong(order.fulfillment_date)}.{' '}
+                Your {isFullPayment(order) ? 'payment' : 'downpayment'} is verified and your bouquet is reserved for {formatDateLong(order.fulfillment_date)}.{' '}
                 {order.total - order.downpayment_amount > 0 ? `The remaining ${formatPeso(order.total - order.downpayment_amount)} is settled on ${order.fulfillment === 'delivery' ? 'delivery' : 'pickup'}.` : ''}
               </>
             ),
@@ -254,7 +260,7 @@ function PaymentPanel({ order, onUpdated }: { order: PublicOrder; onUpdated: (or
         </div>
         <div className="mt-6 bg-maroon p-5 text-cream">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cream/80">Downpayment · {order.downpayment_percent}%</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cream/80">{paymentLabel(order)}</span>
             <span className="font-display text-[38px] leading-none">{formatPeso(order.downpayment_amount)}</span>
           </div>
           {balance > 0 ? (
@@ -391,8 +397,10 @@ function Details({ order }: { order: PublicOrder }) {
       ) : order.status === 'paid' ? (
         <div className="mt-6 space-y-2 border-t border-line pt-5">
           <Row label="Order total" value={formatPeso(order.total)} />
-          <Row label="Downpayment paid" value={formatPeso(order.downpayment_amount)} />
-          <Row label="Balance on the day" value={formatPeso(order.total - order.downpayment_amount)} />
+          <Row label={isFullPayment(order) ? 'Paid in full' : 'Downpayment paid'} value={formatPeso(order.downpayment_amount)} />
+          {order.total - order.downpayment_amount > 0 ? (
+            <Row label="Balance on the day" value={formatPeso(order.total - order.downpayment_amount)} />
+          ) : null}
         </div>
       ) : null}
 

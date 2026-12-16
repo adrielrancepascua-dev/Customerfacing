@@ -14,7 +14,7 @@ export type OnlineOrderStatus =
 
 export const STATUS_LABELS: Record<OnlineOrderStatus, string> = {
   pending: 'Awaiting confirmation',
-  confirmed: 'Awaiting downpayment',
+  confirmed: 'Awaiting payment',
   payment_submitted: 'Payment under review',
   paid: 'Paid & secured',
   expired: 'Expired',
@@ -103,11 +103,29 @@ export interface CheckoutInput {
   lng: number | null;
   cardMessage: string;
   notes: string;
+  /** Pay a downpayment first, or the whole amount at once. */
+  paymentPlan: PaymentPlan;
   lines: BagLineInput[];
   /** Honeypot — real people never see or fill this. */
   website: string;
   /** ms timestamp when the form was opened; bots submit instantly. */
   startedAt: number;
+}
+
+export type PaymentPlan = 'downpayment' | 'full';
+
+/** Each order stores the % to pay after confirmation; "full" is simply 100%. */
+export function downpaymentPercentFor(plan: PaymentPlan, settingsPercent: number): number {
+  return plan === 'full' ? 100 : settingsPercent;
+}
+
+export function isFullPayment(order: { downpayment_percent: number }): boolean {
+  return Number(order.downpayment_percent) >= 100;
+}
+
+/** "Full payment" or "Downpayment · 50%". */
+export function paymentLabel(order: { downpayment_percent: number }): string {
+  return isFullPayment(order) ? 'Full payment' : `Downpayment · ${order.downpayment_percent}%`;
 }
 
 export type CheckoutErrors = Partial<Record<keyof CheckoutInput | 'form', string>>;
@@ -164,6 +182,7 @@ export function normalizeCheckout(raw: Partial<CheckoutInput>): CheckoutInput {
     lng: Number.isFinite(lng) && raw.lng !== null ? lng : null,
     cardMessage: cleanMultiline(raw.cardMessage, LIMITS.cardMessage),
     notes: cleanMultiline(raw.notes, LIMITS.notes),
+    paymentPlan: raw.paymentPlan === 'full' ? 'full' : 'downpayment',
     lines: Array.isArray(raw.lines) ? raw.lines : [],
     website: String(raw.website ?? ''),
     startedAt: Number(raw.startedAt) || 0,
