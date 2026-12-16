@@ -93,6 +93,7 @@ test('checkout validation', () => {
     recipientName: 'Maria',
     recipientMobile: '09171112222',
     address: '12 Arellano St, Dagupan',
+    landmark: 'Across the chapel',
     lat: 16.04,
     lng: 120.33,
     lines: [{ productSlug: 'tulip', quantity: 1, selections: defaultSelections(tulip) }],
@@ -104,6 +105,8 @@ test('checkout validation', () => {
   const mismatch = validateCheckout({ ...base, emailConfirm: 'x@example.com' }, DEFAULT_SETTINGS, {}, now);
   assert.ok(mismatch.emailConfirm);
 
+  assert.ok(validateCheckout({ ...base, landmark: '' }, DEFAULT_SETTINGS, {}, now).landmark);
+
   const noPin = validateCheckout({ ...base, lat: null, lng: null }, DEFAULT_SETTINGS, {}, now);
   assert.ok(noPin.lat);
 
@@ -113,7 +116,7 @@ test('checkout validation', () => {
   const late = validateCheckout(base, DEFAULT_SETTINGS, {}, new Date('2027-02-12T08:00:00+08:00'));
   assert.ok(late.form);
 
-  const pickupBase = { ...base, fulfillment: 'pickup' as const, lat: null, lng: null, recipientName: '', recipientMobile: '', address: '' };
+  const pickupBase = { ...base, fulfillment: 'pickup' as const, lat: null, lng: null, recipientName: '', recipientMobile: '', address: '', landmark: '' };
   const pickup = validateCheckout({ ...pickupBase, preferredTime: '9:00 AM' }, DEFAULT_SETTINGS, {}, now);
   assert.deepEqual(pickup, {});
   assert.ok(validateCheckout(pickupBase, DEFAULT_SETTINGS, {}, now).preferredTime);

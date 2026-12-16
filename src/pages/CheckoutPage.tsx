@@ -361,7 +361,9 @@ export default function CheckoutPage() {
                     placeholder="House no., street, barangay, city"
                   />
                 </Field>
-                <Field label="Landmark" optional hint="e.g. beside the blue gate, across 7-Eleven">
+              </div>
+              <div className="mt-6" data-field="landmark">
+                <Field label="Landmark" error={errors.landmark} hint="e.g. beside the blue gate, across 7-Eleven">
                   <input className="field-box" value={draft.landmark} maxLength={LIMITS.landmark} onChange={(event) => set('landmark', event.target.value)} />
                 </Field>
               </div>

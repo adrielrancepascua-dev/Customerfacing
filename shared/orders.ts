@@ -215,7 +215,8 @@ export function validateCheckout(
     } else if (Math.abs(input.lat - 15.95) > 1.5 || Math.abs(input.lng - 120.45) > 1.5) {
       errors.lat = 'That pin is outside our delivery area. Please move it closer to Pangasinan.';
     }
-    if (input.address.length < 6) errors.address = 'Type the full address or a nearby landmark.';
+    if (input.address.length < 6) errors.address = 'Type the full address.';
+    if (input.landmark.length < 3) errors.landmark = 'Add a landmark so our rider can find you.';
   }
 
   const priced = priceBag(input.lines);
