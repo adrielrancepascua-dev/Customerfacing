@@ -154,7 +154,7 @@ test('payment plan: downpayment by default, full = 100%', async () => {
   const { downpaymentPercentFor, normalizeCheckout, paymentLabel } = await import('../shared/orders.js');
   assert.equal(normalizeCheckout({}).paymentPlan, 'downpayment');
   assert.equal(normalizeCheckout({ paymentPlan: 'full' }).paymentPlan, 'full');
-  assert.equal(normalizeCheckout({ paymentPlan: 'anything' }).paymentPlan, 'downpayment');
+  assert.equal(normalizeCheckout({ paymentPlan: 'anything' as never }).paymentPlan, 'downpayment');
   assert.equal(downpaymentPercentFor('full', 50), 100);
   assert.equal(downpaymentPercentFor('downpayment', 50), 50);
   assert.equal(paymentLabel({ downpayment_percent: 100 }), 'Full payment');
