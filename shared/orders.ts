@@ -299,6 +299,19 @@ export function formatDateLong(dateKey: string): string {
   });
 }
 
+/** The day before a YYYY-MM-DD date, e.g. the balance deadline for a delivery. */
+export function dayBefore(dateKey: string): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day - 1));
+  return date.toISOString().slice(0, 10);
+}
+
+/** Delivery orders on a downpayment: the balance must be settled the day before, or it becomes COD. */
+export function balanceRuleText(fulfillmentDate: string): string {
+  const deadline = fulfillmentDate ? formatDateLong(dayBefore(fulfillmentDate)) : 'the day before your delivery date';
+  return `For deliveries, please settle the remaining balance by ${deadline}. If it is still unpaid by then, your order becomes cash on delivery and the recipient will be asked to pay the balance — so for surprises, pay ahead or choose full payment.`;
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('en-PH', {
     month: 'short',

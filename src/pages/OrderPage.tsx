@@ -16,6 +16,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  balanceRuleText,
+  dayBefore,
   formatDateLong,
   formatDateTime,
   formatPeso,
@@ -152,7 +154,11 @@ function heroCopy(order: PublicOrder): { eyebrow: string; title: ReactNode; body
             body: (
               <>
                 Your {isFullPayment(order) ? 'payment' : 'downpayment'} is verified and your bouquet is reserved for {formatDateLong(order.fulfillment_date)}.{' '}
-                {order.total - order.downpayment_amount > 0 ? `The remaining ${formatPeso(order.total - order.downpayment_amount)} is settled on ${order.fulfillment === 'delivery' ? 'delivery' : 'pickup'}.` : ''}
+                {order.total - order.downpayment_amount > 0
+                  ? order.fulfillment === 'delivery'
+                    ? `Please settle the remaining ${formatPeso(order.total - order.downpayment_amount)} by ${formatDateLong(dayBefore(order.fulfillment_date))}.`
+                    : `The remaining ${formatPeso(order.total - order.downpayment_amount)} is settled on pickup.`
+                  : ''}
               </>
             ),
             icon: <ShieldCheck className="h-6 w-6" strokeWidth={1.3} />,
@@ -266,7 +272,9 @@ function PaymentPanel({ order, onUpdated }: { order: PublicOrder; onUpdated: (or
           </div>
           {balance > 0 ? (
             <p className="mt-2 text-[12px] text-cream/70">
-              Balance of {formatPeso(balance)} on {order.fulfillment === 'delivery' ? 'delivery' : 'pickup'}.
+              {order.fulfillment === 'delivery'
+                ? `Balance of ${formatPeso(balance)} to settle by ${formatDateLong(dayBefore(order.fulfillment_date))}.`
+                : `Balance of ${formatPeso(balance)} on pickup.`}
             </p>
           ) : null}
         </div>
@@ -400,7 +408,10 @@ function Details({ order }: { order: PublicOrder }) {
           <Row label="Order total" value={formatPeso(order.total)} />
           <Row label={isFullPayment(order) ? 'Paid in full' : 'Downpayment paid'} value={formatPeso(order.downpayment_amount)} />
           {order.total - order.downpayment_amount > 0 ? (
-            <Row label="Balance on the day" value={formatPeso(order.total - order.downpayment_amount)} />
+            <Row
+              label={isDelivery ? `Balance · by ${formatDateLong(dayBefore(order.fulfillment_date))}` : 'Balance on pickup'}
+              value={formatPeso(order.total - order.downpayment_amount)}
+            />
           ) : null}
         </div>
       ) : null}
@@ -625,6 +636,16 @@ export default function OrderPage() {
                 <p className="text-muted">{order.payment_submitted_at ? formatDateTime(order.payment_submitted_at) : ''} · waiting for staff to verify</p>
               </div>
             </div>
+          ) : null}
+          {order.fulfillment === 'delivery' &&
+          order.total - order.downpayment_amount > 0 &&
+          (order.status === 'confirmed' || order.status === 'payment_submitted' || order.status === 'paid') ? (
+            <p className="flex items-start gap-3 border border-gold/50 bg-gold/10 p-4 text-[13px] leading-6 text-ink" role="note">
+              <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-maroon" strokeWidth={1.8} />
+              <span>
+                <strong className="font-bold">Balance reminder.</strong> {balanceRuleText(order.fulfillment_date)} Message us on Facebook with your reference to settle it.
+              </span>
+            </p>
           ) : null}
           {order.status === 'payment_submitted' || order.status === 'paid' ? <MessageUsCard reference={order.reference} /> : null}
           <Details order={order} />

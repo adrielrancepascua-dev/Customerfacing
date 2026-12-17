@@ -6,6 +6,7 @@ import {
   formatDateLong,
   formatPeso,
   LIMITS,
+  balanceRuleText,
   PICKUP_TIMES,
   normalizeCheckout,
   validateCheckout,
@@ -473,7 +474,7 @@ export default function CheckoutPage() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-ink">How would you like to pay?</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {[
-                    { id: 'downpayment' as const, title: `${settings.downpaymentPercent}% downpayment`, note: 'Rest on the day' },
+                    { id: 'downpayment' as const, title: `${settings.downpaymentPercent}% downpayment`, note: isDelivery ? 'Rest by the day before' : 'Rest on pickup' },
                     { id: 'full' as const, title: 'Full payment', note: 'Nothing to pay on the day' },
                   ].map((plan) => {
                     const active = draft.paymentPlan === plan.id;
@@ -495,6 +496,12 @@ export default function CheckoutPage() {
                   })}
                 </div>
               </div>
+              {isDelivery && draft.paymentPlan === 'downpayment' ? (
+                <p className="mt-3 flex items-start gap-2 border border-gold/50 bg-gold/10 p-3 text-[12px] leading-5 text-ink" role="note">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-maroon" strokeWidth={1.8} />
+                  <span>{balanceRuleText(draft.date)}</span>
+                </p>
+              ) : null}
               <p className="mt-3 text-[12px] leading-5 text-muted">
                 After we confirm (within {settings.confirmTargetHours} hrs), you'll have {settings.paymentWindowHours} hrs to pay{' '}
                 {draft.paymentPlan === 'full' ? 'the full amount' : `the ${settings.downpaymentPercent}% downpayment`}.

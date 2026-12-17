@@ -350,6 +350,10 @@ function Faq() {
       a: `${settings.paymentWindowHours} hours after we confirm. If we don't receive it in time, the order expires and the slot goes to someone else — just message us if you need help.`,
     },
     {
+      q: 'When do I pay the balance?',
+      a: 'For pickup, when you collect your bouquet. For delivery, the balance must be settled the day before your delivery date — otherwise the order becomes cash on delivery and the recipient pays. Planning a surprise? Choose full payment. Downpayments are non-refundable.',
+    },
+    {
       q: 'When is my bouquet reserved?',
       a: 'As soon as our staff verify your payment screenshot. You will get an email, and your order page will show “Paid & secured”.',
     },

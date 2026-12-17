@@ -160,3 +160,11 @@ test('payment plan: downpayment by default, full = 100%', async () => {
   assert.equal(paymentLabel({ downpayment_percent: 100 }), 'Full payment');
   assert.equal(paymentLabel({ downpayment_percent: 50 }), 'Downpayment · 50%');
 });
+
+test('balance deadline is the day before delivery', async () => {
+  const { dayBefore, balanceRuleText } = await import('../shared/orders.js');
+  assert.equal(dayBefore('2027-02-13'), '2027-02-12');
+  assert.equal(dayBefore('2027-03-01'), '2027-02-28');
+  assert.match(balanceRuleText('2027-02-14'), /February 13/);
+  assert.match(balanceRuleText('2027-02-14'), /cash on delivery/);
+});
