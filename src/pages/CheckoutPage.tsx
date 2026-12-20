@@ -205,12 +205,13 @@ export default function CheckoutPage() {
       const { token } = await api.createOrder(input);
       sessionStorage.removeItem(DRAFT_KEY);
       clear();
+      void refresh();
       navigate(`/order/${token}`, { replace: true, state: { justPlaced: true } });
     } catch (error) {
       if (error instanceof ApiError) {
         setFormError(error.message);
         if (error.fields) setServerErrors(error.fields as CheckoutErrors);
-        if (error.status === 422) void refresh();
+        if (error.status === 422 || error.status === 409) void refresh();
       } else {
         setFormError('Something went wrong. Please try again.');
       }

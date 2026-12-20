@@ -14,7 +14,7 @@ const ShopContext = createContext<ShopContextValue | null>(null);
 const BRANCH_KEY = 'pp_branch';
 
 export function ShopProvider({ children }: { children: ReactNode }) {
-  const [availability, setAvailability] = useState<Availability>({ settings: DEFAULT_SETTINGS, booked: {} });
+  const [availability, setAvailability] = useState<Availability>({ settings: DEFAULT_SETTINGS, booked: {}, usage: {} });
   const [loaded, setLoaded] = useState(false);
   const [branchId, setBranchState] = useState(() => localStorage.getItem(BRANCH_KEY) ?? '');
 

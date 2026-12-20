@@ -9,6 +9,7 @@ import {
   type PublicOrder,
 } from '../../shared/orders.js';
 import type { OrderLine } from '../../shared/pricing.js';
+import { STOCK_HOLDING_STATUSES, usageOfLines, type StockLine, type StockUsage } from '../../shared/stock.js';
 import {
   mergeSettings,
   paymentMethodsFor,
@@ -95,7 +96,29 @@ export async function loadAvailability(): Promise<Availability> {
   for (const row of (data ?? []) as { branch_id: string; fulfillment_date: string; booked: number }[]) {
     booked[`${row.branch_id}|${String(row.fulfillment_date).slice(0, 10)}`] = Number(row.booked);
   }
-  return { settings, booked };
+  const usage = await loadStockUsage(settings.eventKey);
+  return { settings, booked, usage };
+}
+
+/** Stock held by every active order of this event (all branches together). */
+export async function loadStockUsage(eventKey: string): Promise<StockUsage> {
+  const lines: StockLine[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await db()
+      .from('flower_online_orders')
+      .select('lines')
+      .eq('event_key', eventKey)
+      .in('status', [...STOCK_HOLDING_STATUSES])
+      .order('created_at', { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    for (const row of (data ?? []) as { lines: StockLine[] | null }[]) {
+      if (Array.isArray(row.lines)) lines.push(...row.lines);
+    }
+    if (!data || data.length < pageSize) break;
+  }
+  return usageOfLines(lines);
 }
 
 export async function expireOverdue(): Promise<number> {

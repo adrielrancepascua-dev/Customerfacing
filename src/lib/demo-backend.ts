@@ -19,6 +19,7 @@ import {
 } from '../../shared/orders';
 import { computeDownpayment, priceBag, type OrderLine } from '../../shared/pricing';
 import { DEFAULT_SETTINGS, paymentMethodsFor, type Availability, type BookedCounts } from '../../shared/settings';
+import { checkStock, STOCK_HOLDING_STATUSES, usageOfLines, type StockUsage } from '../../shared/stock';
 import type { ShopApi } from './api';
 import { ApiError } from './api';
 
@@ -29,11 +30,22 @@ interface DemoOrder extends Omit<PublicOrder, 'customer_email_masked' | 'custome
   customer_mobile: string;
 }
 
+function demoStockLimits(): Record<string, number> {
+  // Demo only: limits can be tried out by saving them under this key in localStorage.
+  try {
+    return JSON.parse(localStorage.getItem('pp_demo_stock_limits') ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
 function settings() {
   // Demo: keep the event open relative to "now" so the walkthrough always works.
   const cutoff = Date.parse(DEFAULT_SETTINGS.cutoffAt);
-  if (cutoff > Date.now()) return DEFAULT_SETTINGS;
-  return { ...DEFAULT_SETTINGS, cutoffAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() };
+  const base = cutoff > Date.now()
+    ? DEFAULT_SETTINGS
+    : { ...DEFAULT_SETTINGS, cutoffAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() };
+  return { ...base, stockLimits: demoStockLimits() };
 }
 
 function load(): Record<string, DemoOrder> {
@@ -74,6 +86,11 @@ function booked(all: Record<string, DemoOrder>): BookedCounts {
   return out;
 }
 
+function usage(all: Record<string, DemoOrder>): StockUsage {
+  const holding = new Set<string>(STOCK_HOLDING_STATUSES);
+  return usageOfLines(Object.values(all).filter((order) => holding.has(order.status)).flatMap((order) => order.lines));
+}
+
 function toPublic(order: DemoOrder): PublicOrder {
   const s = settings();
   return {
@@ -106,7 +123,7 @@ export const demoApi: ShopApi = {
   async availability(): Promise<Availability> {
     await wait(250);
     const all = load();
-    return { settings: settings(), booked: booked(all) };
+    return { settings: settings(), booked: booked(all), usage: usage(all) };
   },
 
   async createOrder(raw) {
@@ -119,6 +136,8 @@ export const demoApi: ShopApi = {
       throw new ApiError(errors.form ?? errors.lines ?? 'Please check the highlighted fields.', 422, errors as Record<string, string>);
     }
     const priced = priceBag(input.lines);
+    const stockError = checkStock(priced.lines, settings().stockLimits, usage(all));
+    if (stockError) throw new ApiError(stockError, 409);
     const token = makeToken(rand(32));
     const reference = makeReference(rand(6));
     const isDelivery = input.fulfillment === 'delivery';

@@ -8,6 +8,7 @@ import {
   type CheckoutInput,
 } from '../shared/orders.js';
 import { priceBag } from '../shared/pricing.js';
+import { checkStock, usageOfLines, type StockUsage } from '../shared/stock.js';
 import {
   clientIpHash,
   db,
@@ -15,6 +16,7 @@ import {
   loadAvailability,
   readJsonBody,
   route,
+  loadStockUsage,
   secureBytes,
 } from './_lib/server.js';
 
@@ -73,6 +75,10 @@ export default route(['POST'], async (req, res) => {
   const priced = priceBag(input.lines);
   if (!priced.ok) throw new HttpError(422, priced.error ?? 'Please review your bag.');
 
+  const limits = availability.settings.stockLimits;
+  const stockError = checkStock(priced.lines, limits, availability.usage);
+  if (stockError) throw new HttpError(409, stockError);
+
   const isDelivery = input.fulfillment === 'delivery';
   const branch = findBranch(input.branchId)!;
 
@@ -110,6 +116,20 @@ export default route(['POST'], async (req, res) => {
     });
 
     if (!error) {
+      // Two customers can take the last slot at the same moment: re-check with this order
+      // counted, and if the total now goes over a limit, withdraw this order.
+      if (limits && Object.keys(limits).length > 0) {
+        const after: StockUsage = await loadStockUsage(availability.settings.eventKey);
+        const over = Object.keys(usageOfLines(priced.lines)).some((key) => {
+          const limit = limits[key];
+          return typeof limit === 'number' && (after[key] ?? 0) > limit;
+        });
+        if (over) {
+          await supabase.from('flower_online_orders').delete().eq('token', token);
+          const fresh = await loadStockUsage(availability.settings.eventKey);
+          throw new HttpError(409, checkStock(priced.lines, limits, fresh) ?? 'Sorry, part of your order just sold out. Please try again.');
+        }
+      }
       res.status(201).json({ token, reference });
       return;
     }

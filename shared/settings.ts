@@ -6,6 +6,8 @@
  * ⚠ PLACEHOLDER: payment account names/numbers and QR images must come from the
  * client before launch.
  */
+import type { StockLimits, StockUsage } from './stock.js';
+
 export interface PaymentMethod {
   label: string;
   accountName: string;
@@ -38,6 +40,8 @@ export interface ShopSettings {
   contactEmail: string;
   facebookUrl: string;
   instagramUrl: string;
+  /** Limited bouquets and add-on stock, shared by all branches (see shared/stock.ts). Empty = no limits. */
+  stockLimits: StockLimits;
 }
 
 export const DEFAULT_SETTINGS: ShopSettings = {
@@ -67,6 +71,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   contactEmail: '',
   facebookUrl: 'https://www.facebook.com/share/1BZWfZeYod/',
   instagramUrl: 'https://www.instagram.com/papersandpetalsph',
+  stockLimits: {},
 };
 
 export function mergeSettings(stored: Partial<ShopSettings> | null | undefined): ShopSettings {
@@ -96,4 +101,6 @@ export function isDateFull(settings: ShopSettings, booked: BookedCounts, branchI
 export interface Availability {
   settings: ShopSettings;
   booked: BookedCounts;
+  /** Stock used by active orders (placed, not cancelled or expired). */
+  usage: StockUsage;
 }

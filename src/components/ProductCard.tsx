@@ -3,6 +3,8 @@ import { PRODUCTS, WRAPPER_COLORS, type Product } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
 import { defaultSelections, startingPrice } from '../../shared/pricing';
 import { artFor } from '../lib/art-model';
+import { useShop } from '../lib/shop';
+import { isProductSoldOut } from '../../shared/stock';
 import BouquetArt from './BouquetArt';
 
 export const TONE_CLASS: Record<Product['tone'], string> = {
@@ -41,6 +43,8 @@ function showcaseSelections(product: Product, index: number) {
 
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const model = artFor(product, showcaseSelections(product, index));
+  const { availability } = useShop();
+  const soldOut = isProductSoldOut(product.slug, availability.settings.stockLimits, availability.usage ?? {});
   return (
     <Link to={`/bouquet/${product.slug}`} className="group block" style={{ animationDelay: `${index * 70}ms` }}>
       <div className={`arch relative aspect-[3/4] overflow-hidden ${TONE_CLASS[product.tone]}`}>
@@ -56,7 +60,11 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
             className="absolute inset-0 m-auto h-[92%] w-[92%] translate-y-[3%] transition duration-[1.2s] ease-out group-hover:scale-[1.05]"
           />
         )}
-        {product.badge ? (
+        {soldOut ? (
+          <span className="absolute left-1/2 top-[9%] z-10 -translate-x-1/2 whitespace-nowrap bg-ink px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-cream">
+            Sold out
+          </span>
+        ) : product.badge ? (
           <span className="absolute left-1/2 top-[9%] z-10 -translate-x-1/2 whitespace-nowrap bg-maroon px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.24em] text-cream">
             {product.badge}
           </span>

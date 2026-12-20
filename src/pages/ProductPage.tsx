@@ -30,10 +30,33 @@ import ProductCard, { TONE_CLASS } from '../components/ProductCard';
 import Stepper from '../components/Stepper';
 import { artFor, photoFor } from '../lib/art-model';
 import { useBag } from '../lib/bag';
+import { useShop } from '../lib/shop';
+import {
+  addonStockKey,
+  checkStock,
+  choiceStockKey,
+  flowerStockKey,
+  mergeUsage,
+  productStockKey,
+  remainingStock,
+  usageOfLines,
+} from '../../shared/stock';
 import { useStickyBarSpace } from '../lib/sticky-bar';
 import NotFound from './NotFound';
 
 type QuantitiesOption = Extract<OptionDef, { kind: 'quantities' }>;
+
+/** How many are left for a stock key, or null when there is no limit. */
+type LeftFn = (key: string) => number | null;
+const noLimit: LeftFn = () => null;
+/** Show "Only N left" once stock gets this low. */
+const LOW_STOCK_NOTE = 5;
+
+function stockNote(left: number | null): string | null {
+  if (left === null) return null;
+  if (left === 0) return 'Sold out';
+  return left <= LOW_STOCK_NOTE ? `Only ${left} left` : null;
+}
 
 function OptionHeading({ label, value, help }: { label: string; value?: string; help?: string }) {
   return (
@@ -54,12 +77,16 @@ function ArrangementOption({
   onChange,
   art,
   wrapper,
+  slug,
+  left = noLimit,
 }: {
   option: Extract<OptionDef, { kind: 'pills' }>;
   value: string;
   onChange: (value: string) => void;
   art: Product['art'];
   wrapper?: string;
+  slug: string;
+  left?: LeftFn;
 }) {
   const selected = option.choices.find((choice) => choice.value === value);
   return (
@@ -68,14 +95,21 @@ function ArrangementOption({
       <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={option.label}>
         {option.choices.map((choice) => {
           const active = choice.value === value;
+          const remaining = left(choiceStockKey(slug, option.id, choice.value));
+          const soldOut = remaining === 0;
+          const note = stockNote(remaining);
           return (
             <button
               key={choice.value}
               type="button"
               role="radio"
               aria-checked={active}
+              aria-disabled={soldOut}
+              disabled={soldOut && !active}
               onClick={() => onChange(choice.value)}
               className={`flex flex-col border bg-white text-left transition duration-300 ${
+                soldOut ? 'cursor-not-allowed opacity-50' : ''
+              } ${
                 active ? 'border-maroon shadow-[0_10px_24px_-14px_rgba(95,15,22,0.9)] ring-1 ring-maroon' : 'border-line hover:border-maroon/50'
               }`}
             >
@@ -95,6 +129,11 @@ function ArrangementOption({
                 <span className={`block text-[12px] font-bold uppercase tracking-[0.14em] ${active ? 'text-maroon' : 'text-ink'}`}>{choice.label}</span>
                 {choice.note ? <span className="mt-0.5 block text-[12px] text-muted">{choice.note}</span> : null}
                 {choice.price ? <span className="mt-1 block text-[12px] tabular-nums text-muted">{formatPeso(choice.price)}</span> : null}
+                {note ? (
+                  <span className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] ${soldOut ? 'text-danger' : 'text-gold'}`}>
+                    {note}
+                  </span>
+                ) : null}
               </span>
             </button>
           );
@@ -110,17 +149,21 @@ function PillsOption({
   onChange,
   art,
   wrapper,
+  slug,
+  left = noLimit,
 }: {
   option: Extract<OptionDef, { kind: 'pills' }>;
   value: string;
   onChange: (value: string) => void;
   art: Product['art'];
   wrapper?: string;
+  slug: string;
+  left?: LeftFn;
 }) {
   const isStems = option.role === 'stems';
   const selected = option.choices.find((choice) => choice.value === value);
   if (option.role === 'arrangement') {
-    return <ArrangementOption option={option} art={art} wrapper={wrapper} value={value} onChange={onChange} />;
+    return <ArrangementOption option={option} art={art} wrapper={wrapper} value={value} onChange={onChange} slug={slug} left={left} />;
   }
   return (
     <div>
@@ -128,14 +171,21 @@ function PillsOption({
       <div className={`grid gap-2 ${isStems ? 'grid-cols-4' : option.choices.length > 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3'}`} role="radiogroup" aria-label={option.label}>
         {option.choices.map((choice) => {
           const active = choice.value === value;
+          const remaining = left(choiceStockKey(slug, option.id, choice.value));
+          const soldOut = remaining === 0;
+          const note = stockNote(remaining);
           return (
             <button
               key={choice.value}
               type="button"
               role="radio"
               aria-checked={active}
+              aria-disabled={soldOut}
+              disabled={soldOut && !active}
               onClick={() => onChange(choice.value)}
               className={`relative flex min-h-[64px] flex-col items-center justify-center border px-2 py-3 text-center transition duration-300 ${
+                soldOut ? 'cursor-not-allowed opacity-50' : ''
+              } ${
                 active ? 'border-maroon bg-maroon text-cream shadow-[0_10px_24px_-14px_rgba(95,15,22,0.9)]' : 'border-line bg-white text-ink hover:border-maroon/50'
               }`}
             >
@@ -152,6 +202,15 @@ function PillsOption({
               )}
               {choice.price ? (
                 <span className={`mt-1.5 text-[11px] tabular-nums ${active ? 'text-cream/85' : 'text-muted'}`}>{formatPeso(choice.price)}</span>
+              ) : null}
+              {note ? (
+                <span
+                  className={`mt-1 text-[9px] font-bold uppercase tracking-[0.12em] ${
+                    active ? 'text-cream' : soldOut ? 'text-danger' : 'text-gold'
+                  }`}
+                >
+                  {note}
+                </span>
               ) : null}
             </button>
           );
@@ -286,11 +345,13 @@ function FlowersOption({
   value,
   error,
   onChange,
+  left = noLimit,
 }: {
   option: Extract<OptionDef, { kind: 'flowers' }>;
   value: QuantityMap;
   error?: string;
   onChange: (value: QuantityMap) => void;
+  left?: LeftFn;
 }) {
   // Current stems and colour per flower type, read from the stored "flower:colour" keys.
   const current = (flowerId: string) => {
@@ -324,8 +385,11 @@ function FlowersOption({
           const color = now?.color ?? picked[flowerId] ?? flower.colors[0]?.value ?? '';
           const choice = flower.colors.find((entry) => entry.value === color);
           const qty = now?.qty ?? 0;
+          const remaining = left(flowerStockKey(flowerId));
+          const max = remaining === null ? flower.maxStems : Math.min(flower.maxStems, remaining);
+          const note = remaining === null ? null : stockNote(remaining);
           return (
-            <div key={flowerId} className={`border bg-white p-3.5 transition ${qty > 0 ? 'border-maroon' : 'border-line'}`}>
+            <div key={flowerId} className={`border bg-white p-3.5 transition ${qty > 0 ? 'border-maroon' : 'border-line'} ${max === 0 ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-3">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper">
                   {flower.photo ? (
@@ -339,8 +403,11 @@ function FlowersOption({
                   <p className="text-[12px] text-muted">
                     +{formatPeso(flower.pricePerStem)} / stem · up to {flower.maxStems}
                   </p>
+                  {note ? (
+                    <p className={`mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] ${max === 0 ? 'text-danger' : 'text-gold'}`}>{note}</p>
+                  ) : null}
                 </div>
-                <Stepper size="sm" label={flower.name} value={qty} max={flower.maxStems} onChange={(next) => write(flowerId, color, next)} />
+                <Stepper size="sm" label={flower.name} value={qty} max={max} onChange={(next) => write(flowerId, color, next)} />
               </div>
               {flower.colors.length > 0 ? (
                 <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={`${flower.name} colour`}>
@@ -389,11 +456,13 @@ function AddonsOption({
   value,
   onChange,
   error,
+  left = noLimit,
 }: {
   option: Extract<OptionDef, { kind: 'addons' }>;
   value: QuantityMap;
   onChange: (value: QuantityMap) => void;
   error?: string;
+  left?: LeftFn;
 }) {
   const chosen = Object.values(value).reduce((sum, qty) => sum + qty, 0);
   return (
@@ -404,6 +473,9 @@ function AddonsOption({
           const addon = findAddon(id);
           if (!addon) return null;
           const qty = value[id] ?? 0;
+          const remaining = left(addonStockKey(id));
+          const max = remaining === null ? addon.maxQty : Math.min(addon.maxQty, remaining);
+          const note = remaining === null ? null : stockNote(remaining);
           return (
             <div
               key={id}
@@ -421,10 +493,13 @@ function AddonsOption({
               </div>
               <div className="flex flex-1 flex-col p-3.5">
                 <p className="font-display text-[19px] leading-tight text-ink">{addon.name}</p>
+                {note ? (
+                  <p className={`mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] ${max === 0 ? 'text-danger' : 'text-gold'}`}>{note}</p>
+                ) : null}
                 <p className="mt-1 flex-1 text-[12px] leading-5 text-muted">{addon.description}</p>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-[13px] font-bold tabular-nums text-maroon">+{formatPeso(addon.price)}</span>
-                  <Stepper size="sm" label={addon.name} value={qty} max={addon.maxQty} onChange={(next) => onChange({ ...value, [id]: next })} />
+                  <Stepper size="sm" label={addon.name} value={qty} max={max} onChange={(next) => onChange({ ...value, [id]: next })} />
                 </div>
               </div>
             </div>
@@ -573,6 +648,21 @@ function ProductView({ product }: { product: Product }) {
   const editId = params.get('edit');
   const { lines, add, update } = useBag();
   const editing = editId ? lines.find((line) => line.id === editId && line.productSlug === product.slug) : undefined;
+  const { availability } = useShop();
+  const stockLimits = availability.settings.stockLimits;
+  // Stock taken by placed orders plus the other bouquets already in this bag.
+  const takenElsewhere = useMemo(
+    () =>
+      mergeUsage(
+        availability.usage ?? {},
+        usageOfLines(
+          lines
+            .filter((line) => line.id !== editing?.id)
+            .map((line) => ({ product_slug: line.productSlug, quantity: line.quantity, selections: line.selections })),
+        ),
+      ),
+    [availability.usage, lines, editing?.id],
+  );
 
   const [selections, setSelections] = useState<Selections>(() => editing?.selections ?? defaultSelections(product));
   // One bouquet per line (the client asked to drop the "how many" counter); edits keep the old count.
@@ -596,6 +686,32 @@ function ProductView({ product }: { product: Product }) {
   }, []);
 
   const priced = useMemo(() => priceConfiguration(product, selections), [product, selections]);
+  const thisLine = useMemo(
+    () => [{ product_slug: product.slug, quantity, selections }],
+    [product.slug, quantity, selections],
+  );
+  // What is still available to this bouquet (placed orders and the rest of the bag already counted).
+  const left: LeftFn = (key) => remainingStock(stockLimits, takenElsewhere, key);
+  const stockError = checkStock(thisLine, stockLimits, takenElsewhere);
+  const productSoldOut = remainingStock(stockLimits, takenElsewhere, productStockKey(product.slug)) === 0;
+
+  // If the selected size or arrangement is sold out (e.g. the default), move to the first one still available.
+  useEffect(() => {
+    if (editing) return;
+    setSelections((current) => {
+      let next = current;
+      for (const option of product.options) {
+        if (option.kind !== 'pills') continue;
+        const isOut = (value: string) =>
+          remainingStock(stockLimits, takenElsewhere, choiceStockKey(product.slug, option.id, value)) === 0;
+        const value = String(current[option.id] ?? '');
+        if (!isOut(value)) continue;
+        const open = option.choices.find((choice) => !isOut(choice.value));
+        if (open) next = { ...next, [option.id]: open.value };
+      }
+      return next;
+    });
+  }, [editing, product, stockLimits, takenElsewhere]);
   const art = useMemo(() => artFor(product, selections), [product, selections]);
   const photo = photoFor(product, selections);
   const [showPhoto, setShowPhoto] = useState(false);
@@ -621,6 +737,10 @@ function ProductView({ product }: { product: Product }) {
   }
 
   function submit() {
+    if (stockError) {
+      setShowErrors(true);
+      return;
+    }
     if (!priced.ok) {
       setShowErrors(true);
       const first = priced.errors[0];
@@ -722,6 +842,8 @@ function ProductView({ product }: { product: Product }) {
                 {option.kind === 'pills' ? (
                   <PillsOption
                     option={option}
+                    slug={product.slug}
+                    left={left}
                     art={product.art}
                     wrapper={art.wrapper}
                     value={String(selections[option.id] ?? '')}
@@ -734,6 +856,7 @@ function ProductView({ product }: { product: Product }) {
                 ) : option.kind === 'flowers' ? (
                   <FlowersOption
                     option={option}
+                    left={left}
                     value={(selections[option.id] ?? {}) as QuantityMap}
                     error={errorFor(option.id)}
                     onChange={(value) => setValue(option.id, value)}
@@ -741,6 +864,7 @@ function ProductView({ product }: { product: Product }) {
                 ) : (
                   <AddonsOption
                     option={option}
+                    left={left}
                     value={(selections[option.id] ?? {}) as QuantityMap}
                     error={errorFor(option.id)}
                     onChange={(value) => setValue(option.id, value)}
@@ -769,7 +893,14 @@ function ProductView({ product }: { product: Product }) {
 
           {/* Desktop add button */}
           <div className="mt-10 hidden lg:block">
-            <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+            <AddButton
+              onClick={submit}
+              total={lineTotal}
+              editing={Boolean(editing)}
+              invalid={(showErrors && !priced.ok) || Boolean(stockError)}
+              soldOut={productSoldOut}
+            />
+            {stockError && !productSoldOut ? <p className="field-error">{stockError}</p> : null}
             {full ? <p className="field-error">Your bag is full (8 bouquets). Check out first, then place a second order.</p> : null}
           </div>
         </div>
@@ -778,7 +909,8 @@ function ProductView({ product }: { product: Product }) {
       {/* Mobile sticky bar */}
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur-md lg:hidden">
         {full ? <p className="mb-2 text-center text-[12px] text-danger">Your bag is full. Check out first, then place another order.</p> : null}
-        {showErrors && !priced.ok ? <p className="mb-2 text-center text-[12px] text-danger">{priced.errors[0].message}</p> : null}
+        {stockError && !productSoldOut ? <p className="mb-2 text-center text-[12px] text-danger">{stockError}</p> : null}
+        {!stockError && showErrors && !priced.ok ? <p className="mb-2 text-center text-[12px] text-danger">{priced.errors[0].message}</p> : null}
         <div className="flex items-end">
           <FloatingPreview
             product={product}
@@ -790,7 +922,13 @@ function ProductView({ product }: { product: Product }) {
             price={lineTotal}
           />
           <div className="min-w-0 flex-1">
-            <AddButton onClick={submit} total={lineTotal} editing={Boolean(editing)} invalid={showErrors && !priced.ok} />
+            <AddButton
+              onClick={submit}
+              total={lineTotal}
+              editing={Boolean(editing)}
+              invalid={(showErrors && !priced.ok) || Boolean(stockError)}
+              soldOut={productSoldOut}
+            />
           </div>
         </div>
       </div>
@@ -814,7 +952,26 @@ function ProductView({ product }: { product: Product }) {
   );
 }
 
-function AddButton({ onClick, total, editing, invalid }: { onClick: () => void; total: number; editing: boolean; invalid: boolean }) {
+function AddButton({
+  onClick,
+  total,
+  editing,
+  invalid,
+  soldOut,
+}: {
+  onClick: () => void;
+  total: number;
+  editing: boolean;
+  invalid: boolean;
+  soldOut?: boolean;
+}) {
+  if (soldOut) {
+    return (
+      <button type="button" disabled className="btn-primary w-full cursor-not-allowed opacity-60">
+        Sold out
+      </button>
+    );
+  }
   return (
     <button type="button" onClick={onClick} className={`btn-primary w-full ${invalid ? 'opacity-70' : ''}`}>
       {editing ? 'Update bouquet' : 'Add to bag'}

@@ -10,7 +10,7 @@ import {
   normalizeCheckout,
   validateCheckout,
 } from '../shared/orders.js';
-import { computeDownpayment, defaultSelections, priceBag, priceConfiguration, startingPrice } from '../shared/pricing.js';
+import { computeDownpayment, defaultSelections, priceBag, priceConfiguration, startingPrice, type Selections } from '../shared/pricing.js';
 import { DEFAULT_SETTINGS } from '../shared/settings.js';
 
 const tulip = findProduct('tulip')!;
@@ -167,4 +167,41 @@ test('balance deadline is the day before delivery', async () => {
   assert.equal(dayBefore('2027-03-01'), '2027-02-28');
   assert.match(balanceRuleText('2027-02-14'), /February 13/);
   assert.match(balanceRuleText('2027-02-14'), /cash on delivery/);
+});
+
+test('stock limits: shared totals for bouquets, choices, add-on flowers and add-ons', async () => {
+  const stock = await import('../shared/stock.js');
+  const rose = findProduct('local-rose')!;
+  const stems = rose.options.find((option) => option.kind === 'pills')!;
+  const flowers = rose.options.find((option) => option.kind === 'flowers')!;
+  const addons = rose.options.find((option) => option.kind === 'addons')!;
+  const sel: Selections = { ...defaultSelections(rose) };
+  sel[stems.id] = '6';
+  sel[flowers.id] = { 'tulip:Pink': 2 };
+  sel[addons.id] = { teddy: 1 };
+  const line = { product_slug: 'local-rose', quantity: 1, selections: sel };
+
+  const usage = stock.usageOfLines([line, line]);
+  assert.equal(usage[stock.productStockKey('local-rose')], 2);
+  assert.equal(usage[stock.choiceStockKey('local-rose', stems.id, '6')], 2);
+  assert.equal(usage[stock.flowerStockKey('tulip')], 4);
+  assert.equal(usage[stock.addonStockKey('teddy')], 2);
+
+  // No limits: always fits.
+  assert.equal(stock.checkStock([line], {}, usage), null);
+  // Choice limit reached.
+  const limits = { [stock.choiceStockKey('local-rose', stems.id, '6')]: 2 };
+  assert.match(stock.checkStock([line], limits, usage)!, /sold out/);
+  assert.equal(stock.isSoldOut(limits, usage, stock.choiceStockKey('local-rose', stems.id, '6')), true);
+  // Add-on flower stems: 5 limit, 4 used, 2 wanted.
+  assert.match(stock.checkStock([line], { [stock.flowerStockKey('tulip')]: 5 }, usage)!, /only 1 stem of Tulip/);
+  // Product sold out when every choice of an option is sold out.
+  const allOut = Object.fromEntries(
+    (stems.kind === 'pills' ? stems.choices : []).map((choice) => [stock.choiceStockKey('local-rose', stems.id, choice.value), 0]),
+  );
+  assert.equal(stock.isProductSoldOut('local-rose', allOut, {}), true);
+  assert.equal(stock.isProductSoldOut('tulip', allOut, {}), false);
+  // Every key the back office lists is one the counter understands.
+  const keys = new Set(stock.stockItems().map((item) => item.key));
+  for (const key of Object.keys(usage)) assert.ok(keys.has(key), key);
 });
