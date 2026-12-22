@@ -75,7 +75,7 @@ function Hero() {
             <span className="foil italic">in full bloom</span>
           </h1>
           <p className="animate-rise delay-2 mx-auto mt-6 hidden max-w-md text-[16px] leading-7 text-cream/80 lg:mx-0 lg:block">
-            {settings.eventTagline} Hand-tied in Dagupan, San Carlos &amp; Urdaneta — picked up or delivered on the day that matters.
+            {settings.eventTagline} Freshly arranged for pickup or delivery in Dagupan, San Carlos &amp; Urdaneta, on the day that matters.
           </p>
           <div className="animate-rise delay-3 mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:justify-start">
             <a href="#collection" className="btn-cream w-full sm:w-auto">
@@ -87,7 +87,7 @@ function Hero() {
             </a>
           </div>
           <p className="animate-rise delay-4 mx-auto mt-7 max-w-md text-[15px] leading-7 text-cream/80 sm:text-[16px] lg:hidden">
-            {settings.eventTagline} Hand-tied in Dagupan, San Carlos &amp; Urdaneta — picked up or delivered on the day that matters.
+            {settings.eventTagline} Freshly arranged for pickup or delivery in Dagupan, San Carlos &amp; Urdaneta, on the day that matters.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ function Hero() {
           {/* Turning ring around the plain logo */}
           <div className="absolute -right-6 top-[10%] h-[132px] w-[132px] sm:-right-12 sm:h-40 sm:w-40">
             <RingText
-              text="HAND-TIED ✦ PRE-ORDER ✦ PAPERS & PETALS ✦ "
+              text="FRESH BLOOMS ✦ PRE-ORDER ✦ PAPERS & PETALS ✦ "
               className="animate-spin-slow absolute inset-0 h-full w-full text-gold"
             />
             <span className="absolute inset-[19%] rounded-full border border-gold/70 bg-maroon shadow-[0_0_0_4px_rgba(141,26,33,0.9)]" aria-hidden="true" />
@@ -134,7 +134,7 @@ function Hero() {
 }
 
 function Ribbon() {
-  const words = ['Hand-tied', 'Wrapped in paper', 'Finished with ribbon', 'Dagupan', 'San Carlos', 'Urdaneta', 'Made to be remembered'];
+  const words = ['Freshly arranged', 'Wrapped in paper', 'Finished with ribbon', 'Dagupan', 'San Carlos', 'Urdaneta', 'Made to be remembered'];
   const row = (hidden: boolean) => (
     <div className="flex shrink-0 items-center" aria-hidden={hidden}>
       {words.map((word) => (

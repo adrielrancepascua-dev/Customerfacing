@@ -319,7 +319,7 @@ export const PRODUCTS: Product[] = [
     name: 'Local Rose Bouquet',
     tagline: 'Garden roses from the highlands',
     description:
-      'Fresh, fragrant local roses hand-tied with seasonal greens. A timeless way to say everything at once.',
+      'Fresh, fragrant local roses arranged with seasonal greens. A timeless way to say everything at once.',
     art: 'rose',
     tone: 'blush',
     badge: 'Bestseller',
