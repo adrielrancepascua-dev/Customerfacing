@@ -144,6 +144,14 @@ export const FLOWER_COLORS: Record<string, ColorChoice> = {
   fuchsia: { value: 'fuchsia', label: 'Fuchsia', hex: '#D9417A' },
 };
 
+/** Thumbelina colour palettes, from the client's palette card (Dec 22). */
+const THUMBELINA_PALETTES: Record<string, string[]> = {
+  'pretty-in-pink': ['#FBB6E3', '#F2F2F2', '#F400A0', '#BF2A6B'],
+  wildflower: ['#FBB6E3', '#FFE94A', '#FF922B', '#DC0A0A', '#C6E36B'],
+  'purple-dreams': ['#940077', '#F2F2F2', '#D7A8E3', '#FBB6E3'],
+  'pastel-reverie': ['#FBB6E3', '#D4A1FF', '#FFE94A', '#B4EEFB', '#F2F2F2'],
+};
+
 /** Bouquet add-on flowers and prices, from the client (Dec 16). Not for Mixed Flower or Thumbelina. */
 const ADD_COLOR = {
   pink: { value: 'pink', label: 'Pink', hex: '#F2A2B8' },
@@ -447,14 +455,13 @@ export const PRODUCTS: Product[] = [
       {
         kind: 'pills',
         id: 'theme',
-        label: 'Colour theme',
+        label: 'Colour palette',
         role: 'theme',
         choices: [
-          { value: 'blush', label: 'Blush Pink' },
-          { value: 'romance', label: 'Red Romance' },
-          { value: 'sunny', label: 'Sunny Yellow' },
-          { value: 'lavender', label: 'Lavender Dream' },
-          { value: 'snow', label: 'All White' },
+          { value: 'pretty-in-pink', label: 'Pretty in Pink', artColors: THUMBELINA_PALETTES['pretty-in-pink'] },
+          { value: 'wildflower', label: 'Wildflower', artColors: THUMBELINA_PALETTES.wildflower },
+          { value: 'purple-dreams', label: 'Purple Dreams', artColors: THUMBELINA_PALETTES['purple-dreams'] },
+          { value: 'pastel-reverie', label: 'Pastel Reverie', artColors: THUMBELINA_PALETTES['pastel-reverie'] },
         ],
       },
       {
@@ -491,14 +498,8 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-/** Colours used to paint each Thumbelina theme. */
-export const THUMBELINA_THEMES: Record<string, string[]> = {
-  blush: ['#F2A2B8', '#F8D3DC', '#FFFFFF'],
-  romance: ['#B3122E', '#D9417A', '#FFFFFF'],
-  sunny: ['#F5C842', '#FBE6A0', '#FFFFFF'],
-  lavender: ['#9C6CC6', '#CFBDE2', '#FFFFFF'],
-  snow: ['#F6F1EA', '#FFFFFF', '#EDE6DA'],
-};
+/** Colours used to paint each Thumbelina palette (same as THUMBELINA_PALETTES). */
+export const THUMBELINA_THEMES: Record<string, string[]> = THUMBELINA_PALETTES;
 
 export function findProduct(slug: string | null | undefined): Product | undefined {
   return PRODUCTS.find((product) => product.slug === slug);

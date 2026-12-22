@@ -27,6 +27,8 @@ export interface ShopSettings {
   fulfillmentDates: string[];
   /** Default max verified (paid) orders per branch per day. */
   dailyCap: number;
+  /** Per-branch max per day, keyed by branch id. Missing = dailyCap. */
+  branchCaps: Record<string, number>;
   /** Per branch+day overrides, keyed "branch-id|YYYY-MM-DD". */
   capOverrides: Record<string, number>;
   downpaymentPercent: number;
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   cutoffAt: '2027-02-09T23:59:00+08:00',
   fulfillmentDates: ['2027-02-12', '2027-02-13', '2027-02-14'],
   dailyCap: 80,
+  branchCaps: {},
   capOverrides: {},
   downpaymentPercent: 50,
   paymentWindowHours: 24,
@@ -79,8 +82,10 @@ export function mergeSettings(stored: Partial<ShopSettings> | null | undefined):
 }
 
 export function capFor(settings: ShopSettings, branchId: string, date: string): number {
-  const override = settings.capOverrides[`${branchId}|${date}`];
-  return Number.isFinite(override) ? override : settings.dailyCap;
+  const override = settings.capOverrides?.[`${branchId}|${date}`];
+  if (Number.isFinite(override)) return override;
+  const branchCap = settings.branchCaps?.[branchId];
+  return Number.isFinite(branchCap) ? branchCap : settings.dailyCap;
 }
 
 export function paymentMethodsFor(settings: ShopSettings, branchId: string): PaymentMethod[] {

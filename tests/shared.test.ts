@@ -11,7 +11,7 @@ import {
   validateCheckout,
 } from '../shared/orders.js';
 import { computeDownpayment, defaultSelections, priceBag, priceConfiguration, startingPrice, type Selections } from '../shared/pricing.js';
-import { DEFAULT_SETTINGS } from '../shared/settings.js';
+import { capFor, DEFAULT_SETTINGS, isDateFull, mergeSettings } from '../shared/settings.js';
 
 const tulip = findProduct('tulip')!;
 
@@ -204,4 +204,13 @@ test('stock limits: shared totals for bouquets, choices, add-on flowers and add-
   // Every key the back office lists is one the counter understands.
   const keys = new Set(stock.stockItems().map((item) => item.key));
   for (const key of Object.keys(usage)) assert.ok(keys.has(key), key);
+});
+
+test('per-branch caps: date override, then branch cap, then default', () => {
+  const settings = mergeSettings({ dailyCap: 80, branchCaps: { 'branch-urdaneta': 40 }, capOverrides: { 'branch-urdaneta|2027-02-14': 10 } });
+  assert.equal(capFor(settings, 'branch-dagupan', '2027-02-14'), 80);
+  assert.equal(capFor(settings, 'branch-urdaneta', '2027-02-13'), 40);
+  assert.equal(capFor(settings, 'branch-urdaneta', '2027-02-14'), 10);
+  assert.equal(isDateFull(settings, { 'branch-urdaneta|2027-02-13': 40 }, 'branch-urdaneta', '2027-02-13'), true);
+  assert.equal(isDateFull(settings, { 'branch-dagupan|2027-02-13': 40 }, 'branch-dagupan', '2027-02-13'), false);
 });

@@ -197,6 +197,13 @@ function PillsOption({
               ) : (
                 <>
                   <span className="text-[12px] font-bold uppercase tracking-[0.14em]">{choice.label}</span>
+                  {option.role === 'theme' && choice.artColors ? (
+                    <span className="mt-2 flex justify-center gap-1" aria-hidden="true">
+                      {choice.artColors.map((hex, index) => (
+                        <span key={`${hex}-${index}`} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: hex }} />
+                      ))}
+                    </span>
+                  ) : null}
                   {choice.note ? <span className={`mt-1 text-[11px] ${active ? 'text-cream/75' : 'text-muted'}`}>{choice.note}</span> : null}
                 </>
               )}

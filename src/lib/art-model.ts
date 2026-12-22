@@ -66,7 +66,7 @@ export function photoFor(product: Product, selections: Selections): string | und
 
 export function artFor(product: Product, selections: Selections): ArtModel {
   if (product.art === 'thumbelina') {
-    const theme = THUMBELINA_THEMES[String(selections.theme)] ?? THUMBELINA_THEMES.blush;
+    const theme = THUMBELINA_THEMES[String(selections.theme)] ?? THUMBELINA_THEMES['pretty-in-pink'];
     const count = THUMBELINA_SIZES[String(selections.size)] ?? 8;
     const burlap = product.options.find((option) => option.kind === 'swatches' && option.role === 'burlap');
     const burlapHex =
