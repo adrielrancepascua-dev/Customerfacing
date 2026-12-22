@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, Loader2, Lock, MapPin, Store, Truck } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Loader2, Lock, MapPin, Store, Truck } from 'lucide-react';
 import { BRANCHES, findBranch } from '../../shared/branches';
 import {
   formatDateLong,
@@ -18,6 +18,7 @@ import { capFor, isDateFull, isOrderingClosed } from '../../shared/settings';
 import { WaxSeal } from '../components/Brand';
 import MapPicker from '../components/MapPicker';
 import PageHeader from '../components/PageHeader';
+import TermsContent from '../components/TermsContent';
 import { api, ApiError } from '../lib/api';
 import { useBag } from '../lib/bag';
 import { useShop } from '../lib/shop';
@@ -197,7 +198,7 @@ export default function CheckoutPage() {
       const firstKey = problems[0] ?? 'agree';
       const target = document.querySelector(`[data-field="${firstKey}"]`) ?? document.querySelector('[data-field="agree"]');
       target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (problems.length === 0 && !agreed) setFormError('Please tick the box to confirm you understand how pre-orders work.');
+      if (problems.length === 0 && !agreed) setFormError('Please read and agree to the Terms & Conditions to place your order.');
       return;
     }
     setSubmitting(true);
@@ -508,9 +509,23 @@ export default function CheckoutPage() {
                 {draft.paymentPlan === 'full' ? 'the full amount' : `the ${settings.downpaymentPercent}% downpayment`}.
               </p>
 
-              <label className="mt-6 flex cursor-pointer items-start gap-3 text-[13px] leading-5 text-ink/85" data-field="agree">
+              <details className="group mt-6 border border-line bg-white/60">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-ink [&::-webkit-details-marker]:hidden">
+                  Read the terms &amp; conditions
+                  <ChevronDown className="h-4 w-4 text-maroon transition group-open:rotate-180" strokeWidth={1.5} />
+                </summary>
+                <TermsContent className="max-h-80 overflow-y-auto border-t border-line px-4 py-4 text-[13px] leading-[1.6]" />
+              </details>
+
+              <label className="mt-4 flex cursor-pointer items-start gap-3 text-[13px] leading-5 text-ink/85" data-field="agree">
                 <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--pp-maroon)]" />
-                <span>I understand my bouquet is only reserved once my payment is verified.</span>
+                <span>
+                  I have read and agree to the{' '}
+                  <Link to="/terms" target="_blank" rel="noreferrer" className="font-bold text-maroon underline">
+                    Terms &amp; Conditions
+                  </Link>
+                  , and I understand my bouquet is only reserved once my payment is verified.
+                </span>
               </label>
 
               {formError ? (

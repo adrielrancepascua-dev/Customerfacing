@@ -9,11 +9,11 @@ import {
   flowerAddonKey,
   parseFlowerAddonKey,
   PRODUCTS,
-  TERMS,
   type OptionDef,
   type Product,
 } from '../../shared/catalog';
 import { formatPeso } from '../../shared/orders';
+import TermsContent from '../components/TermsContent';
 import {
   defaultSelections,
   priceConfiguration,
@@ -884,11 +884,7 @@ function ProductView({ product }: { product: Product }) {
               Terms &amp; conditions
               <ChevronDown className="h-4 w-4 text-maroon transition group-open:rotate-180" strokeWidth={1.5} />
             </summary>
-            <ul className="space-y-2 pb-5 text-[14px] leading-6 text-muted">
-              {TERMS.map((line) => (
-                <li key={line}>· {line}</li>
-              ))}
-            </ul>
+            <TermsContent className="pb-5" />
           </details>
 
           {/* Desktop add button */}

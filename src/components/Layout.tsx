@@ -213,6 +213,7 @@ function Footer() {
           <p className="eyebrow text-cream/60">Help</p>
           <ul className="mt-5 space-y-3 text-[14px] text-cream/90">
             <li><a href="/#faq" className="hover:underline">Questions</a></li>
+            <li><Link to="/terms" className="hover:underline">Terms &amp; conditions</Link></li>
             <li><a href={settings.facebookUrl} target="_blank" rel="noreferrer" className="hover:underline">Message us on Facebook</a></li>
             <li><a href={settings.instagramUrl} target="_blank" rel="noreferrer" className="hover:underline">Instagram @papersandpetalsph</a></li>
             {settings.contactEmail ? (

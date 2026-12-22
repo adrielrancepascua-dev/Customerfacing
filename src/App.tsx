@@ -10,6 +10,7 @@ const BagPage = lazy(() => import('./pages/BagPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const OrderPage = lazy(() => import('./pages/OrderPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
 
 function PageFallback() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
                 <Route path="bag" element={<BagPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
                 <Route path="order/:token" element={<OrderPage />} />
+                <Route path="terms" element={<TermsPage />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

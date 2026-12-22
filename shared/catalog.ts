@@ -491,9 +491,6 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-/** PLACEHOLDER terms & conditions — the client is sending the final text. */
-export const TERMS: string[] = ['Our terms & conditions will appear here.'];
-
 /** Colours used to paint each Thumbelina theme. */
 export const THUMBELINA_THEMES: Record<string, string[]> = {
   blush: ['#F2A2B8', '#F8D3DC', '#FFFFFF'],
